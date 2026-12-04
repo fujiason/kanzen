@@ -13,6 +13,13 @@ updates:
     cooldown:
       default-days: 7   # let a new version age a week before proposing it (not applied to security updates)
     labels: [dependencies]
+    ignore:
+      # Capped on purpose in requirements.txt for vendored KCC: PyMuPDF 2 pulls in onnxruntime and more,
+      # and KCC needs python-slugify below 9. Minor and patch updates still come through.
+      - dependency-name: pymupdf
+        update-types: ['version-update:semver-major']
+      - dependency-name: python-slugify
+        update-types: ['version-update:semver-major']
     groups:
       python:
         patterns: ['*']
