@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="app-name" content="%APP_NAME%">
+<title>%APP_NAME%</title>
+<link rel="stylesheet" href="vendor/pico.min.css">
+<link rel="stylesheet" href="app.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<!-- icons, drawn once and reused with <svg><use href="#i-name"> -->
+<svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="M5 4v16M9.5 4v16M14 5l4.5 15"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></symbol>
+    <symbol id="i-convert" viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M6 4v6M6 14v6M12 4v2M12 10v10M18 4v10M18 18v2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="18" cy="16" r="2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="m4 16 4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15" cy="9.5" r="1.2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  </defs>
+</svg>
+
+<div class="shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <nav class="rail" aria-label="Main">
+    <div class="brand">
+      <!-- the app icon (packaging/make_icons.py draws the same picture): three books on a shelf -->
+      <svg class="logo" viewBox="40 40 944 944" aria-hidden="true">
+        <defs><linearGradient id="logoFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#a46bff"/></linearGradient></defs>
+        <rect x="40" y="40" width="944" height="944" rx="220" fill="url(#logoFill)"/>
+        <rect x="250" y="290" width="130" height="470" rx="26" fill="#fff" fill-opacity=".92"/>
+        <rect x="420" y="320" width="130" height="440" rx="26" fill="#fff" fill-opacity=".82"/>
+        <rect x="590" y="350" width="160" height="410" rx="26" fill="#fff" fill-opacity=".72"/>
+        <rect x="210" y="760" width="604" height="40" rx="20" fill="#fff"/>
+      </svg>
+      <div class="brand-text"><b>%APP_NAME%</b><small>%APP_TAGLINE%</small></div>
+    </div>
+    <ul class="navlist">
+      <li><a href="#" data-tab="library" title="Library" aria-label="Library"><svg class="ico"><use href="#i-library"/></svg><span>Library</span><span id="newBadge" class="badge hidden"></span></a></li>
+      <li><a href="#" data-tab="home" title="Search" aria-label="Search"><svg class="ico"><use href="#i-search"/></svg><span>Search</span></a></li>
+      <li><a href="#" data-tab="convert" title="Convert files" aria-label="Convert files"><svg class="ico"><use href="#i-convert"/></svg><span>Convert files</span></a></li>
+      <li><a href="#" data-tab="settings" title="Settings" aria-label="Settings"><svg class="ico"><use href="#i-settings"/></svg><span>Settings</span></a></li>
+    </ul>
+    <div class="rail-foot">
+      <button class="outline secondary activity-toggle" id="activityToggle" title="Activity" aria-label="Activity" aria-controls="activity" aria-expanded="false"><svg class="ico"><use href="#i-activity"/></svg><span>Activity</span><span id="activityBadge" class="badge hidden">0</span></button>
+      <label class="adv-switch" title="Show every option: volume maps, steps, all converter options and book info">
+        <input type="checkbox" role="switch" id="advToggle" aria-label="Advanced view"> <span>Advanced view</span></label>
+      <button type="button" id="kccPill" class="pill" title="Kindle Comic Converter">Converter</button>
+    </div>
+  </nav>
+
+  <!-- ============ MAIN ============ -->
+  <main class="content" id="content">
+    <div id="updateBar" class="update-bar hidden" role="status">
+      <span id="updateText">A new version is ready.</span>
+      <button type="button" id="updateGo" class="small-btn">Restart and update</button>
+      <button type="button" id="updateLater" class="outline small-btn">Later</button>
+    </div>
+
+    <!-- SEARCH -->
+    <section id="tab-home" class="tab hidden">
+      <header class="page-head">
+        <div>
+          <h1>Find a series</h1>
+          <p class="muted small">Search by title or paste a series link. Then choose the volumes you want.</p>
+        </div>
+      </header>
+      <form id="searchForm" class="searchbar" role="search">
+        <select id="srcSel" class="adv-only" aria-label="Source"></select>
+        <input id="q" type="search" placeholder="Title or link" aria-label="Title or link" autocomplete="off">
+        <button type="submit" id="searchBtn">Search</button>
+      </form>
+      <p id="searchNote" class="note small" role="status"></p>
+      <div id="results" class="grid-results"></div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="tab-library" class="tab hidden">
+      <header class="page-head">
+        <div>
+          <h2>Library</h2>
+          <p id="libSummary" class="muted small"></p>
+        </div>
+        <div class="page-actions">
+          <button id="libCheck" class="outline secondary" title="Look up every linked series on its site for new chapters">Check all</button>
+          <button id="libRefresh" class="outline secondary" title="Read the manga folder again" aria-label="Refresh library">Refresh</button>
+        </div>
+      </header>
+      <div class="toolbar" id="libTools">
+        <input id="libFilter" type="search" placeholder="Filter by title or author" aria-label="Filter by title or author">
+        <select id="libShow" aria-label="Status">
+          <option value="">All series</option>
+          <option value="reading">Reading</option>
+          <option value="new">New chapters</option>
+          <option value="attention">Needs attention</option>
+          <option value="complete">Complete</option>
+        </select>
+        <select id="libAuthor" class="adv-only" aria-label="Author"><option value="">All authors</option></select>
+        <select id="libSort" aria-label="Sort by">
+          <option value="title">Sort: title</option>
+          <option value="read">Sort: last read</option>
+          <option value="new">Sort: new chapters</option>
+          <option value="author">Sort: author</option>
+          <option value="size">Sort: size</option>
+        </select>
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" id="libGridBtn" title="Covers" aria-label="Covers"><svg class="ico"><use href="#i-grid"/></svg></button>
+          <button type="button" id="libListBtn" title="List" aria-label="List"><svg class="ico"><use href="#i-list"/></svg></button>
+        </div>
+      </div>
+      <div id="libCards" class="lib-grid"></div>
+      <p id="libPath" class="mono muted lib-path adv-only"></p>
+    </section>
+
+    <!-- SERIES -->
+    <section id="tab-series" class="tab hidden">
+      <a href="#" id="seriesBack" class="back-link"><svg class="ico"><use href="#i-prev"/></svg><span id="seriesBackText">Library</span></a>
+      <div id="seriesLoading" class="loading" aria-busy="true">Loading…</div>
+      <div id="seriesBody" class="hidden">
+
+        <div class="series-head">
+          <img id="sCover" alt="">
+          <div class="meta">
+            <div class="simple-only">
+              <h2 id="sTitleText"></h2>
+              <p id="sAuthorsText" class="muted"></p>
+            </div>
+            <div class="grid adv-only">
+              <label>Title <small class="muted">(folder and file name)</small>
+                <input id="sTitle" list="titleList"><datalist id="titleList"></datalist></label>
+              <label>Authors
+                <input id="sAuthors" placeholder="Writer &amp; Artist"></label>
+            </div>
+            <div class="chips" id="sChips"></div>
+            <div class="row head-actions">
+              <button id="readBtn" class="read-btn">Read</button>
+              <button id="openDir" class="outline secondary" title="Open the series folder"><svg class="ico"><use href="#i-folder"/></svg>Open folder</button>
+              <button id="openSite" class="outline secondary" title="Open the series page in your browser"><svg class="ico"><use href="#i-external"/></svg>Open site</button>
+            </div>
+            <div id="linkBox" class="linkbox">
+              <small class="muted" id="linkHint"></small>
+              <span class="linkbox-act">
+                <select id="switchSrc" class="small-sel" aria-label="Source"></select>
+                <button id="switchBtn" class="outline secondary small-btn" title="Search this site for the series">Search</button>
+              </span>
+            </div>
+            <div id="switchResults" class="switch-results hidden"></div>
+            <p class="mono muted adv-only series-dir" id="sDir"></p>
+          </div>
+        </div>
+
+        <div class="runbar">
+          <div class="steps-pick adv-only" id="stepsPick">
+            <button type="button" class="stepbtn on" data-step="download"><span class="n">1</span> Download</button>
+            <button type="button" class="stepbtn on" data-step="organize"><span class="n">2</span> Organize</button>
+            <button type="button" class="stepbtn on" data-step="convert"><span class="n">3</span> Convert</button>
+          </div>
+          <div class="simple-only sel-info" id="selInfo"></div>
+          <label class="inline small adv-only" title="Convert again even when the book already exists"><input type="checkbox" id="overwrite" role="switch"> Replace existing books</label>
+          <button id="startBtn" class="start-btn">Get volumes</button>
+        </div>
+        <p class="muted adv-only step-hint small" id="stepHint">Steps run in order. Chapters already downloaded and books already made are skipped.</p>
+
+        <div class="section-head">
+          <h3>Volumes <small id="volSummary" class="muted"></small></h3>
+          <div class="row sel-row">
+            <span class="sel-label muted small" aria-hidden="true">Select</span>
+            <div class="seg seg-text" role="group" aria-label="Select volumes">
+              <button id="selAll" type="button" title="Select all" aria-label="Select all">All</button>
+              <button id="selTodo" type="button" title="Select not made" aria-label="Select not made">Not made</button>
+              <button id="selNone" type="button" title="Select none" aria-label="Select none">None</button>
+            </div>
+            <button id="mdCovers" class="outline secondary small-btn adv-only" title="Get MangaDex's covers for the selected volumes that have none">MangaDex covers</button>
+          </div>
+        </div>
+        <p id="uncoveredNote" class="small st-warn hidden" role="status"></p>
+        <p id="asideNote" class="small st-warn hidden" role="status"></p>
+        <p id="fixedNote" class="small st-warn hidden" role="status"></p>
+        <div id="volGrid" class="vol-grid"></div>
+
+        <details class="card-details adv-only" id="mapDetails">
+          <summary><strong>Volume map</strong> <small class="muted" id="mapLabel"></small></summary>
+          <div class="row mapctl">
+            <select id="mapSource" aria-label="Where the volume map comes from">
+              <option value="auto">Best available</option>
+              <option value="wikipedia">Wikipedia chapter list</option>
+              <option value="mangadex">MangaDex</option>
+              <option value="fixed">Fixed chapters per volume</option>
+            </select>
+            <input id="perVol" type="number" min="1" value="5" title="Chapters per volume (fixed)" aria-label="Chapters per volume">
+            <button id="mapFetch" class="secondary small-btn">Look up</button>
+            <button id="mapAdd" class="outline secondary small-btn">Add volume</button>
+            <button id="mapPaste" class="outline secondary small-btn">Paste a list</button>
+          </div>
+          <div id="mapRows" class="maprows"></div>
+        </details>
+
+        <details class="card-details" id="chapDetails">
+          <summary><strong>Chapters</strong> <span id="chapCount" class="muted"></span></summary>
+          <div class="tablewrap"><table class="striped" id="chapTable">
+            <thead><tr><th>Chapter</th><th>Volume</th><th class="adv-only">Move to volume</th><th id="chapHere">Downloaded</th><th></th></tr></thead>
+            <tbody></tbody></table></div>
+        </details>
+
+        <details class="card-details adv-only" id="filesDetails">
+          <summary><strong>Books</strong> <span id="filesCount" class="muted"></span></summary>
+          <div id="filesList" class="files-list"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- CONVERT FILES (KCC) -->
+    <section id="tab-convert" class="tab hidden">
+      <header class="page-head">
+        <div><h2>Convert files</h2>
+          <p class="muted small">Turn image folders, CBZ, CBR, CB7 or PDF files into books for your e-reader.</p></div>
+      </header>
+      <div id="dropZone" class="dropzone">
+        <svg class="ico dz-ico" aria-hidden="true"><use href="#i-upload"/></svg>
+        <div class="dz-big">Drop folders or files here</div>
+        <div class="row center">
+          <button id="addFiles" class="outline secondary">Add files</button>
+          <button id="addFolder" class="outline secondary">Add folder</button>
+        </div>
+      </div>
+      <ul id="inList" class="in-list"></ul>
+      <div class="form-grid">
+        <label>Save to
+          <div role="group" class="pick-group"><input id="outDir" placeholder="Next to the originals" aria-label="Save to"><button id="pickOut" class="outline secondary">Browse</button></div>
+        </label>
+        <div class="cv-summary"><span class="label">E-reader</span><div id="cvSummary"></div>
+          <a href="#" id="cvChange" class="small">Change in Settings</a></div>
+        <label class="adv-only">Title <small class="muted">(optional)</small><input id="cvTitle" placeholder="From the file name"></label>
+        <label class="adv-only">Author <small class="muted">(optional)</small><input id="cvAuthor"></label>
+      </div>
+      <div class="row end"><button id="cvStart" class="start-btn">Convert</button></div>
+
+      <article class="adv-only meta-tool">
+        <header><strong>Book info</strong></header>
+        <p class="muted small">Edit the series, volume, authors and summary stored inside a CBZ (its ComicInfo.xml). Apps such as Kavita, Komga and KOReader show it.</p>
+        <button id="metaPick" class="outline secondary">Choose a CBZ</button>
+      </article>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab hidden">
+      <header class="page-head">
+        <div><h2>Settings</h2><p class="muted small">Changes are saved as you make them. <span id="saved" class="st-ok" role="status"></span></p></div>
+      </header>
+      <div class="settings">
+        <article>
+          <header><strong>Library</strong></header>
+          <label>Manga folder
+            <div role="group" class="pick-group"><input data-set="library"><button type="button" class="outline secondary" data-browse="library">Browse</button></div></label>
+          <p class="hint">Each series has its own folder here, holding its chapters, <code>Volume N</code> folders and finished books.</p>
+          <p id="libMissing" class="hint st-warn hidden">This folder doesn't exist yet. It's created when you download something.</p>
+        </article>
+
+        <article>
+          <header><strong>E-reader</strong></header>
+          <div id="kccSimple" class="kcc-grid"></div>
+          <p id="toolStatus" class="hint"></p>
+        </article>
+
+        <article class="adv-only">
+          <header class="row between"><strong>Converter options</strong>
+            <button type="button" id="kccReset" class="outline secondary small-btn" title="Put every converter option back to its default">Reset</button></header>
+          <div id="kccAll"></div>
+          <label>Extra KCC arguments <input data-set="kcc_extra_args" placeholder="--spreadshift"></label>
+          <label>External KCC program <small class="muted">(optional; replaces the built-in converter)</small>
+            <div role="group" class="pick-group"><input data-set="kcc_path" placeholder="Built-in"><button type="button" class="outline secondary" data-browse-file="kcc_path">Browse</button></div></label>
+        </article>
+
+        <article class="adv-only">
+          <header><strong>Naming</strong></header>
+          <div class="form-grid">
+            <label>Book file name <input data-set="filename_template"></label>
+            <label>Volume folder <input data-set="volume_folder_template"></label>
+          </div>
+          <p class="hint">Placeholders: <code>{title}</code> <code>{authors}</code> <code>{volume}</code> <code>{volume2}</code> <code>{volume3}</code> <code>{suffix}</code>. Example: <b id="namePreview"></b></p>
+          <fieldset>
+            <label><input type="checkbox" role="switch" data-set="swap_name_order"> Put Japanese creator names given name first (HOSHI Kanata, or Hoshi Kanata from MangaDex, becomes Kanata Hoshi). Used when a series is first looked up; edit Authors on the series page to change one.</label>
+            <label><input type="checkbox" role="switch" data-set="include_trailing"> Put chapters after the last published volume in an “(incomplete)” volume</label>
+            <label><input type="checkbox" role="switch" data-set="write_comicinfo"> Write series, volume and authors into CBZ files</label>
+            <label><input type="checkbox" role="switch" data-set="delete_volume_folder_after_convert"> Delete a volume's image folder after converting it</label>
+          </fieldset>
+        </article>
+
+        <article class="adv-only">
+          <header><strong>Downloads</strong></header>
+          <div class="form-grid three">
+            <label>Default source <select data-set="default_source" id="defSrc"></select></label>
+            <label>Chapters per volume <small class="muted">(when unknown)</small> <input data-set="per_volume_default" type="number" min="1" max="500"></label>
+            <label>Pages at once <input data-set="download_threads" type="number" min="1" max="16"></label>
+            <label>Pause between chapters <small class="muted">(seconds)</small> <input data-set="request_delay" type="number" min="0" max="120" step="0.5"></label>
+            <label>Proxy <input data-set="proxy" placeholder="http://127.0.0.1:8080"></label>
+          </div>
+        </article>
+
+        <article>
+          <header><strong>Appearance</strong></header>
+          <div class="form-grid">
+            <label>Theme <select data-set="theme"><option value="auto">Match system</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
+            <label class="inline switch-row"><input type="checkbox" role="switch" data-set="advanced"> Advanced view</label>
+          </div>
+        </article>
+
+        <article>
+          <header><strong>About</strong></header>
+          <p class="small" id="about"></p>
+          <label id="updatesRow" class="hidden">Updates
+            <select data-set="updates" aria-describedby="updatesHint"><option value="stable">Stable releases</option><option value="nightly">Nightly builds (newest fixes, less tested)</option><option value="off">Off</option></select>
+            <small class="muted" id="updatesHint"></small></label>
+          <div class="row">
+            <button type="button" id="setupAgain" class="outline secondary small-btn" title="Go through the first-run setup again">Run setup</button>
+            <button type="button" id="showNotices" class="outline secondary small-btn">Licences</button>
+          </div>
+          <p class="hint">Use this app for content you have the rights to.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ ACTIVITY ============ -->
+  <aside class="activity" id="activity" aria-label="Activity">
+    <div class="activity-head">
+      <div><strong>Activity</strong><br><small class="muted" id="jobsSummary">Nothing running</small></div>
+      <div class="row">
+        <button id="jobsClear" class="outline secondary small-btn" title="Remove finished items">Clear</button>
+        <button id="activityClose" class="icon-btn close-btn" title="Hide" aria-label="Hide activity"><svg class="ico"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div id="jobList" class="job-list"><p class="empty muted">Downloads and conversions appear here.</p></div>
+  </aside>
+</div>
+
+<input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp" class="hidden">
+
+<dialog id="logDlg"><article>
+  <header class="row between"><strong id="logTitle"></strong><button class="outline secondary small-btn" data-close>Close</button></header>
+  <pre id="logPre"></pre>
+</article></dialog>
+
+<dialog id="metaDlg"><article>
+  <header class="row between"><strong>Book info</strong><button class="outline secondary small-btn" data-close>Close</button></header>
+  <p class="mono muted" id="metaPath"></p>
+  <form id="metaForm" class="meta-form"></form>
+  <footer class="row"><button id="metaSave">Save</button><small id="metaMsg" class="muted" role="status"></small></footer>
+</article></dialog>
+
+<dialog id="pathDlg"><article class="narrow">
+  <header><strong id="pathTitle">Enter a path</strong></header>
+  <p class="muted small" id="pathHint">Paste the full path. The app window has a folder picker; a browser tab can't open one.</p>
+  <textarea id="pathText" rows="3" aria-label="Path"></textarea>
+  <footer class="row end"><button class="outline secondary" data-close>Cancel</button><button id="pathOk">OK</button></footer>
+</article></dialog>
+
+<dialog id="mapDlg"><article class="narrow">
+  <header><strong>Paste a volume list</strong></header>
+  <p class="muted small">One volume per line: the volume, then its first and last chapter. The last chapter is optional.</p>
+  <textarea id="mapText" rows="8" placeholder="1: 1-5&#10;2: 6-11&#10;3: 12" aria-label="Volume list"></textarea>
+  <p id="mapMsg" class="st-bad small" role="status"></p>
+  <footer class="row end"><button class="outline secondary" data-close>Cancel</button><button id="mapOk">Use this list</button></footer>
+</article></dialog>
+
+<dialog id="noticeDlg"><article>
+  <header class="row between"><strong>Licences</strong><button class="outline secondary small-btn" data-close>Close</button></header>
+  <pre id="noticePre"></pre>
+</article></dialog>
+
+<dialog id="askDlg"><article class="narrow">
+  <header><strong id="askTitle"></strong></header>
+  <p id="askText"></p>
+  <footer class="row end"><button class="outline secondary" id="askNo">Cancel</button><button id="askYes">OK</button></footer>
+</article></dialog>
+
+<!-- ============ FIRST-RUN SETUP ============ -->
+<dialog id="setupDlg" class="setup"><article>
+  <header>
+    <div class="setup-top"><strong>Set up %APP_NAME%</strong><button type="button" class="link-btn" id="setupSkip">Skip setup</button></div>
+    <ol class="setup-steps" id="setupSteps"><li>Library</li><li>E-reader</li><li>File names</li></ol>
+  </header>
+
+  <section class="setup-step" data-step="0">
+    <h3>Where is your manga?</h3>
+    <p class="muted">Each series gets its own folder here. Choose a folder you already use, or a new one.</p>
+    <div id="setupSuggest" class="setup-suggest"></div>
+    <label>Manga folder
+      <div role="group" class="pick-group"><input id="setupLib" autocomplete="off" aria-label="Manga folder"><button type="button" class="outline secondary" id="setupBrowse">Browse</button></div></label>
+    <p id="setupLibNote" class="hint" role="status"></p>
+  </section>
+
+  <section class="setup-step hidden" data-step="1">
+    <h3>What do you read on?</h3>
+    <p class="muted">Books are sized for this screen. You can change it any time in Settings.</p>
+    <div class="form-grid">
+      <label>Device <select id="setupDevice"></select></label>
+      <label>Book format <select id="setupFormat"></select></label>
+    </div>
+    <label class="inline switch-row"><input type="checkbox" role="switch" id="setupRtl"> Manga reads right to left</label>
+    <p id="setupFormatNote" class="hint"></p>
+  </section>
+
+  <section class="setup-step hidden" data-step="2">
+    <h3>How should books be named?</h3>
+    <p class="muted">Finished books are saved in the series folder with this name.</p>
+    <div id="setupNames" class="setup-names" role="radiogroup" aria-label="File name"></div>
+    <label class="adv-only">Custom pattern <small class="muted">(optional)</small> <input id="setupTemplate" autocomplete="off" spellcheck="false"></label>
+    <p class="hint">Example: <b id="setupPreview"></b></p>
+  </section>
+
+  <footer class="row between">
+    <button type="button" class="outline secondary" id="setupBack">Back</button>
+    <span id="setupErr" class="st-bad small" role="alert"></span>
+    <button type="button" id="setupNext">Next</button>
+  </footer>
+</article></dialog>
+
+<!-- ============ READER ============ -->
+<div id="reader" class="reader hidden" tabindex="-1" role="dialog" aria-modal="true" aria-label="Reader">
+  <div class="rd-progress" id="rdProgress" title="Progress in this chapter"><div id="rdBar"></div></div>
+
+  <header class="rd-chrome rd-top" id="rdTop">
+    <button class="rd-btn" id="rdClose" title="Close (Esc)" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
+    <button class="rd-btn" id="rdList" title="Chapters (C)" aria-label="Chapters" aria-controls="rdPanel" aria-expanded="false"><svg class="ico"><use href="#i-list"/></svg></button>
+    <div class="rd-titles"><strong id="rdTitle"></strong><span id="rdChap"></span></div>
+    <div class="rd-tools">
+      <div class="seg rd-seg" role="group" aria-label="Layout" id="rdMode">
+        <button type="button" data-mode="strip" title="Long strip">Strip</button>
+        <button type="button" data-mode="single" title="One page at a time">Page</button>
+        <button type="button" data-mode="spread" title="Two pages side by side">Two pages</button>
+      </div>
+      <select id="rdFit" class="rd-select" title="Fit" aria-label="Fit">
+        <option value="width">Fit width</option><option value="height">Fit height</option><option value="original">Original size</option>
+      </select>
+      <div class="rd-zoom" role="group" aria-label="Zoom">
+        <button class="rd-btn" id="rdZoomOut" title="Zoom out (-)" aria-label="Zoom out">−</button>
+        <button class="rd-btn rd-zoom-val" id="rdZoomVal" title="Reset zoom (0)" aria-label="Reset zoom">100%</button>
+        <button class="rd-btn" id="rdZoomIn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+      </div>
+      <div class="rd-auto" id="rdAutoBox">
+        <button class="rd-btn" id="rdAuto" title="Auto-scroll (A)" aria-label="Auto-scroll" aria-pressed="false"><svg class="ico"><use id="rdAutoIcon" href="#i-play"/></svg></button>
+        <input type="range" id="rdSpeed" min="10" max="400" step="5" title="Auto-scroll speed" aria-label="Auto-scroll speed">
+      </div>
+      <button class="rd-btn" id="rdMore" title="More reader settings" aria-label="More reader settings" aria-expanded="false"><svg class="ico"><use href="#i-sliders"/></svg></button>
+      <button class="rd-btn" id="rdFull" title="Fullscreen (F)" aria-label="Fullscreen"><svg class="ico"><use href="#i-full"/></svg></button>
+      <button class="rd-btn" id="rdHelpBtn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg class="ico"><use href="#i-help"/></svg></button>
+    </div>
+  </header>
+
+  <div class="rd-pop hidden" id="rdPop">
+    <label>Reading direction
+      <select id="rdDir"><option value="auto">Same as Settings</option><option value="rtl">Right to left</option><option value="ltr">Left to right</option></select></label>
+    <label class="inline" id="rdOffsetRow"><input type="checkbox" role="switch" id="rdOffset"> Cover on its own page</label>
+    <label id="rdGapRow">Space between pages <input type="range" id="rdGap" min="0" max="40" step="2"></label>
+    <label>Background
+      <select id="rdBg"><option value="black">Black</option><option value="gray">Grey</option><option value="white">White</option></select></label>
+    <p class="rd-pop-note">Saved for this series.</p>
+  </div>
+
+  <aside class="rd-panel" id="rdPanel" aria-label="Chapters">
+    <div class="rd-panel-head"><strong>Chapters</strong><span id="rdPanelCount" class="muted small"></span></div>
+    <div class="rd-panel-list" id="rdPanelList"></div>
+  </aside>
+
+  <div class="rd-body" id="rdBody" tabindex="-1"></div>
+
+  <footer class="rd-chrome rd-bottom" id="rdBottom">
+    <button class="rd-btn rd-wide" id="rdPrev" title="Previous chapter ([)" aria-label="Previous chapter"><svg class="ico"><use href="#i-prev"/></svg><span>Previous chapter</span></button>
+    <input type="range" id="rdSlider" min="1" max="1" value="1" aria-label="Page">
+    <span id="rdPos" class="rd-pos"></span>
+    <button class="rd-btn rd-wide" id="rdNext" title="Next chapter (])" aria-label="Next chapter"><span>Next chapter</span><svg class="ico"><use href="#i-next"/></svg></button>
+  </footer>
+
+  <div class="rd-flash hidden" id="rdFlash" role="status"></div>
+
+  <div class="rd-help hidden" id="rdHelp" role="dialog" aria-label="Keyboard shortcuts">
+    <div class="rd-help-card">
+      <div class="row between"><strong>Keyboard shortcuts</strong><button class="rd-btn" id="rdHelpClose" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button></div>
+      <dl id="rdKeys"></dl>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="core.js"></script>
+<script src="reader.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

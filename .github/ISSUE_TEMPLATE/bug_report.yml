@@ -1,0 +1,73 @@
+name: Bug report
+description: Something in Kanzen doesn't work as it should.
+labels: [bug, needs triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. If a whole site stopped working (search or downloads fail
+        for every series), use **Source broken** instead. Security problems: please don't open an issue;
+        see the [security policy](https://github.com/fujiason/kanzen/security/policy).
+  - type: input
+    id: version
+    attributes:
+      label: Kanzen version
+      description: Shown in Settings (the line with the app name, build date and commit), or in the installer's file name. For a nightly build, copy the whole line.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: site
+    attributes:
+      label: Which site, if any?
+      options:
+        - Not related to a site (library, reader, converting, settings)
+        - Weeb Central
+        - MangaPill
+        - MangaDex
+        - Wikipedia / volume lists
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: For a download or conversion problem, include the series link and the volume or chapter.
+      placeholder: |
+        1. Search for ...
+        2. Click ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+  - type: input
+    id: device
+    attributes:
+      label: E-reader and output format (for conversion problems)
+      placeholder: Kobo Libra Colour, KEPUB
+  - type: textarea
+    id: log
+    attributes:
+      label: Error message or log
+      description: Copy the text of any error. Please remove anything personal, such as your user name in folder paths.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and this isn't one of them.
+          required: true
+        - label: I'm using the latest release (or the latest nightly).
+          required: false

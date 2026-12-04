@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest something new. Features are discussed and approved here before anyone writes code.
+labels: [enhancement, needs triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kanzen is maintained by one person, so new features go through an issue first. Once the owner agrees,
+        the issue gets the **accepted** label, and then a pull request is welcome. Pull requests for features
+        without an accepted issue will be closed, however good they are. Bug fixes don't need this step.
+        For open-ended ideas, Discussions may be a better place.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe what you're trying to do and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Kanzen to do?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This isn't a request to add a new manga site (new sources are decided case by case).
+          required: false
+        - label: I'm willing to open a pull request once this is accepted.
+          required: false

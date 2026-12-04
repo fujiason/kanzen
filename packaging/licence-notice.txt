@@ -1,0 +1,23 @@
+Kanzen: licence notice
+
+Kanzen's own code is under the MIT licence (LICENSE.txt in the program folder).
+
+This program, as installed, also contains other people's software. Because of
+two files of Kindle Comic Converter and the text-unidecode library (GPL), and
+of PyMuPDF and MuPDF (AGPL-3.0), the packaged app as a whole is distributed
+under the GNU General Public License version 3 or later, and under the GNU
+Affero General Public License version 3.
+
+You may use, study, change and pass on this program under those terms. Its
+complete source code is at https://github.com/fujiason/kanzen, together with
+the libraries listed in THIRD_PARTY_NOTICES.md at the versions in
+requirements-lock.txt.
+
+After installing, the full texts are in the program folder:
+  LICENSE.txt                 the MIT licence of Kanzen's own code
+  THIRD_PARTY_NOTICES.md      every included component and its licence
+  LICENSES\GPL-3.0.txt        the GNU General Public License, version 3
+  LICENSES\AGPL-3.0.txt       the GNU Affero General Public License, version 3
+  LICENSES\packages\          each library's own licence files
+
+The program comes with no warranty, to the extent the law allows.

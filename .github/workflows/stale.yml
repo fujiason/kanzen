@@ -1,0 +1,39 @@
+# Gently closes issues and PRs nobody has touched for a long time: a reminder after 60 days, closed
+# 14 days later unless someone comments. Anything labelled pinned, security or accepted
+# is never touched.
+name: Stale
+
+on:
+  schedule:
+    - cron: '7 6 * * 1'   # Mondays 06:07 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          days-before-stale: 60
+          days-before-close: 14
+          stale-issue-label: stale
+          stale-pr-label: stale
+          exempt-issue-labels: 'pinned,security,accepted'
+          exempt-pr-labels: 'pinned,security,accepted'
+          exempt-draft-pr: true
+          stale-issue-message: >
+            This issue has had no activity for 60 days. If it still matters to you, leave a comment and it
+            stays open; otherwise it will be closed in 14 days. Thanks for reporting it!
+          stale-pr-message: >
+            This pull request has had no activity for 60 days. Push a commit or leave a comment to keep it
+            open; otherwise it will be closed in 14 days. Thank you for the contribution!
+          close-issue-message: >
+            Closed after 74 days without activity. Comment if it's still a problem and it can be reopened.
+          close-pr-message: >
+            Closed after 74 days without activity. Feel free to reopen it or open a new one.
+          operations-per-run: 60

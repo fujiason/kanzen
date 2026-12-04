@@ -1,0 +1,96 @@
+# Daily canary: a small live check of Weeb Central, MangaPill and MangaDex (tests/site_check.py).
+# On failure it opens, or updates, one issue labelled "source broken"; when every site works again it
+# comments and closes that issue. The check job has a read-only token; only the report job can write
+# issues. Site text in the report is treated as untrusted: it is passed through env, shortened and
+# shown in a code block.
+name: Site check
+
+on:
+  schedule:
+    - cron: '41 5 * * *'   # 05:41 UTC daily
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: site-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      ok: ${{ steps.run.outputs.ok }}
+      report: ${{ steps.run.outputs.report }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      # the sources only use the standard library, so nothing is installed
+      - name: Check the sources
+        id: run
+        shell: bash
+        env:
+          KANZEN_DATA: ${{ runner.temp }}\kanzen-data
+        run: |
+          if python tests/site_check.py --json report.json; then ok=true; else ok=false; fi
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+          echo "report=$(python -c "import json;print(json.dumps(json.load(open('report.json',encoding='utf-8'))))")" >> "$GITHUB_OUTPUT"
+
+  report:
+    needs: check
+    if: ${{ !cancelled() && needs.check.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the "source broken" issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          OK: ${{ needs.check.outputs.ok }}
+          REPORT: ${{ needs.check.outputs.report }}
+        with:
+          script: |
+            const repo = context.repo;
+            const LABEL = 'source broken';
+            const MARK = '<!-- site-check -->';
+            const BOT = 'github-actions[bot]';
+            const ok = process.env.OK === 'true';
+            let report = {};
+            try { report = JSON.parse(process.env.REPORT || '{}'); } catch {}
+            const safe = (s, max = 300) => String(s ?? '').slice(0, max).replace(/`/g, "'").replace(/@/g, '@​');
+            const run = `${context.serverUrl}/${repo.owner}/${repo.repo}/actions/runs/${context.runId}`;
+            const broken = Object.entries(report).filter(([, r]) => !r.ok);
+            const table = Object.entries(report).map(([k, r]) => `${r.ok ? 'OK  ' : 'FAIL'} ${safe(k, 40)}  ${r.ok ? '' : safe(r.error)}`).join('\n');
+
+            const open = await github.paginate(github.rest.issues.listForRepo, { ...repo, state: 'open', labels: LABEL, per_page: 100 });
+            const issue = open.find((i) => i.user?.login === BOT && i.body?.includes(MARK));
+
+            if (ok) {
+              if (issue) {
+                await github.rest.issues.createComment({ ...repo, issue_number: issue.number, body: `All sources work again ([run](${run})). Closing.` });
+                await github.rest.issues.update({ ...repo, issue_number: issue.number, state: 'closed', state_reason: 'completed' });
+              }
+              return;
+            }
+            const names = broken.map(([, r]) => safe(r.name, 40)).join(', ') || 'unknown';
+            const body = `${MARK}\nThe daily site check failed for: **${names}**.\n\n` +
+              'Latest result (updated daily while this issue is open):\n\n```text\n' + table + '\n```\n\n' +
+              `[Latest run](${run}). The daily session or the owner will look at the connector in \`kanzen/sources/\`. ` +
+              'Sites change their pages without notice; the other sources keep working meanwhile.';
+            if (issue) {
+              const before = /\*\*(.*?)\*\*/.exec(issue.body)?.[1];
+              await github.rest.issues.update({ ...repo, issue_number: issue.number, body });
+              if (before !== names) await github.rest.issues.createComment({ ...repo, issue_number: issue.number, body: `Now failing: **${names}** ([run](${run})).` });
+            } else {
+              await github.rest.issues.create({ ...repo, title: `Source broken: ${names}`, body, labels: [LABEL, 'pinned'] }); // pinned: stale.yml leaves it alone
+            }
+            core.setFailed(`source check failed: ${names}`);

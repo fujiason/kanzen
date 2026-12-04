@@ -1,0 +1,49 @@
+name: Source broken
+description: A whole site stopped working (search, chapter lists or downloads fail for every series).
+labels: [source broken]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sites change their pages without notice, and a daily check also watches for this. Check the open
+        issues labelled **source broken** first: if the site is already listed, add a comment there instead.
+  - type: dropdown
+    id: site
+    attributes:
+      label: Which site?
+      options:
+        - Weeb Central
+        - MangaPill
+        - MangaDex
+    validations:
+      required: true
+  - type: dropdown
+    id: what
+    attributes:
+      label: What fails?
+      multiple: true
+      options:
+        - Search
+        - Opening a series / pasted link
+        - Chapter list
+        - Downloading pages
+        - Covers
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: A series link that fails
+      placeholder: https://...
+  - type: input
+    id: version
+    attributes:
+      label: Kanzen version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message
+      render: text

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/fujiason/kanzen/discussions
+    about: Ask how to do something, share tips, or float an idea before it becomes a feature request.
+  - name: Report a security vulnerability
+    url: https://github.com/fujiason/kanzen/security/advisories/new
+    about: Please report security problems privately, not in a public issue.
