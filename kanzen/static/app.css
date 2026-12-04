@@ -81,6 +81,7 @@ button .ico{width:16px;height:16px}
 .link-btn:hover{background:none;color:var(--text)}
 :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--pico-primary);outline-offset:2px;box-shadow:none}
 input,select,textarea{margin:0}
+:is(input,select,textarea)+small{margin-top:var(--s2)}   /* Pico pulls a hint up into its field's (removed) bottom margin */
 label{font-size:14px}
 label>input,label>select,label>textarea,label>.pick-group{margin-top:var(--s1)}
 label.inline{display:flex;align-items:center;gap:var(--s2);margin:0}
