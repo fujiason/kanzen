@@ -620,6 +620,7 @@ def fake_install(tmp_path, monkeypatch, where="Kanzen"):
     return updater, inst, src
 
 
+@pytest.mark.skipif(os.name != "nt", reason="the update helper is a Windows script")
 def test_the_updater_starts_its_helper_with_the_right_folders(tmp_path, monkeypatch):
     updater, inst, src = fake_install(tmp_path, monkeypatch)
     started = []
@@ -1314,6 +1315,7 @@ def test_nightly_off_and_trouble_reaching_github(github):
     gh.server = type("S", (), {"shutdown": lambda s: None, "server_close": lambda s: None})()
 
 
+@pytest.mark.skipif(os.name != "nt", reason="the update helper is a Windows script")
 def test_the_installer_is_checked_before_it_is_run(github, monkeypatch, tmp_path):
     updater, gh, inst = github
     work = tmp_path / "temp"
