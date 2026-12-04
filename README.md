@@ -77,8 +77,8 @@ The app opens in **simple view**:
 | Page | What you do |
 |---|---|
 | **Search** | Type a title, or paste a series link from a supported source. |
-| **Series** | Volumes appear as covers, with the ones you don't have already selected. **Get N volumes** downloads the missing chapters, groups them into `Volume N` folders and converts them. Finished volumes show ✓. Hover a volume and click the picture button to use your own cover. |
-| **Library** | Everything in your manga folder. Filter by status or author, sort, and switch between covers and a list. **Check all** looks up every linked series for new chapters. |
+| **Series** | Volumes appear as covers, with the ones you don't have already selected. **Get N volumes** downloads the missing chapters, groups them into `Volume N` folders and converts them. Finished volumes show ✓. Hover a volume and click the picture button to use your own cover. **Back** at the top returns to the Library or Search. |
+| **Library** | Everything in your manga folder. Filter by status or author, sort, and switch between covers and a list. **Check all** looks up every linked series for new chapters, and **Refresh** reads the folder again. |
 | **Reader** | Opens from the Library or a series, without the internet. See below. |
 | **Convert files** | Drop folders or CBZ / CBR / CB7 / PDF files onto the window and convert them for your e-reader. |
 | **Settings** | Your manga folder and e-reader (device, format, reading direction). |
@@ -120,7 +120,7 @@ Search and downloads use connectors for Weeb Central, MangaPill and MangaDex (`k
 
 ## Privacy and safety
 
-- No account, no telemetry. The app only talks to the sources you search, Wikipedia, MangaDex, and GitHub to check for updates (turn that off in Settings › About › Updates).
+- No account, no telemetry. The app only talks to the sources you search, Wikipedia, MangaDex, and GitHub to check for updates (turn that off in Settings > About > Updates).
 - The interface is a page served on `127.0.0.1` to the app's own window. Each launch makes a random token that every request must carry (the app hands it to its own window; the page itself doesn't contain it), and requests from other sites or host names are refused, so web pages in your browser can't control the app.
 - Reading never uses the internet.
 

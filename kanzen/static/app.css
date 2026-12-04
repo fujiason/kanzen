@@ -81,6 +81,7 @@ button .ico{width:16px;height:16px}
 .link-btn:hover{background:none;color:var(--text)}
 :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--pico-primary);outline-offset:2px;box-shadow:none}
 input,select,textarea{margin:0}
+:is(input,select,textarea)+small{margin-top:var(--s2)}   /* Pico pulls a hint up into its field's (removed) bottom margin */
 label{font-size:14px}
 label>input,label>select,label>textarea,label>.pick-group{margin-top:var(--s1)}
 label.inline{display:flex;align-items:center;gap:var(--s2);margin:0}
@@ -191,7 +192,8 @@ body.adv .simple-only{display:none!important}
 .grid-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s5) var(--s4);margin-top:var(--s5)}
 /* a result is a cover with its title under it: no box around it */
 .result{position:relative;background:none;border:none;border-radius:var(--r-m);overflow:visible;
-  cursor:pointer;padding:0;text-align:left;color:inherit;display:block;width:100%;box-shadow:none}
+  cursor:pointer;padding:0;text-align:left;color:inherit;width:100%;box-shadow:none;
+  display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}  /* a button centres its content when the grid row is taller: keep every card top-aligned */
 .result:hover,.result:focus{background:none;color:inherit}
 .result img,.result .noimg{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--img);border-radius:var(--r-m);
   box-shadow:inset 0 0 0 1px var(--line);transition:filter var(--ease),transform var(--ease)}
