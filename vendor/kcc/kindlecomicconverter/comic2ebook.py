@@ -1335,8 +1335,11 @@ def makeZIP(zipfilename, basedir, job_progress='', isepub=False):
         zipOutput = ZipFile(zipfilename, 'w', ZIP_STORED)
         if isepub:
             zipOutput.writestr('mimetype', 'application/epub+zip', ZIP_STORED)
-        for dirpath, _, filenames in os.walk(basedir):
-            for name in filenames:
+        # Kanzen local change: walk in name order, so pages and chapters are stored in reading order on file
+        # systems that don't list names sorted (APFS on macOS). On NTFS os.walk was already sorted.
+        for dirpath, dirnames, filenames in os.walk(basedir):
+            dirnames.sort()
+            for name in sorted(filenames):
                 path = os.path.normpath(os.path.join(dirpath, name))
                 aPath = os.path.normpath(os.path.join(dirpath.replace(basedir, ''), name))
                 if os.path.isfile(path):

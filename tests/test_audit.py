@@ -2458,6 +2458,27 @@ def test_prologues_are_inside_the_book_before_chapter_one(site, monkeypatch):
     assert server.plan(settings, st)["volumes"][0]["cbz_exists"] and not server.plan(settings, st)["volumes"][0]["stale"]
 
 
+def test_a_book_is_zipped_in_reading_order_whatever_order_the_disk_lists_files(tmp_path, monkeypatch):
+    kcc.paths.use_kcc()
+    c2e = kcc._import()[0]
+    monkeypatch.setattr(c2e, "available_archive_tools", lambda: [])               # KCC's own zip writer, not 7-Zip
+    images = tmp_path / "Images"
+    for d in ("0000 Prologue 15", "0001 Chapter 1", "0002 Chapter 2"):
+        (images / d).mkdir(parents=True)
+        for f in ("kcc-0001.jpg", "kcc-0002.jpg"):
+            (images / d / f).write_bytes(b"x")
+    real = os.walk
+
+    def backwards(top, *a, **k):                                                 # a file system that lists names out of order (APFS)
+        for dirpath, dirnames, filenames in real(top, *a, **k):
+            dirnames.reverse()
+            yield dirpath, dirnames, filenames[::-1]
+    monkeypatch.setattr(c2e.os, "walk", backwards)
+    book = c2e.makeZIP(str(tmp_path / "Book"), str(images))
+    assert [n.replace("\\", "/") for n in zip_names(book)] == [
+        f"{d}/{f}" for d in ("0000 Prologue 15", "0001 Chapter 1", "0002 Chapter 2") for f in ("kcc-0001.jpg", "kcc-0002.jpg")]
+
+
 def test_the_reader_lists_local_prologues_first_and_in_number_order(tmp_path):
     sdir = tmp_path / "S"
     for n in ("Prologue 2", "Prologue 10", "Prologue", "Chapter 1", "Chapter 2", "Chapter 10", "Omake"):
