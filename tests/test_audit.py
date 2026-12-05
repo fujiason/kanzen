@@ -3146,3 +3146,15 @@ def test_round_9_bookmarks_and_cbz_details_are_clean(tmp_path):
     src = (Path(library.__file__)).read_text("utf-8")
     body = src[src.index("def _own_info("):src.index("def _staged_info(")]
     assert body.count("open(own") == 1 and "os.fstat(" in body and ".stat()" not in body and "ET.parse" not in body
+
+
+def test_slow_buttons_show_a_busy_state_and_cannot_be_clicked_twice():
+    static = Path(server.__file__).parent / "static"
+    js, css = (static / "app.js").read_text("utf-8"), (static / "app.css").read_text("utf-8")
+    helper = js[js.index("async function whileBusy"):js.index('$("#libRefresh").onclick')]
+    assert 'getAttribute("aria-busy") === "true") return' in helper     # a second click does nothing
+    assert "finally" in helper and "disabled = false" in helper         # back to normal on success and on error
+    for btn in ("#libRefresh", "#libCheck"):
+        assert f'whileBusy($("{btn}")' in js
+    assert 'whileBusy(e.currentTarget, "Checking' in js                 # Check site on a series page
+    assert "prefers-reduced-motion" in css and "[aria-busy=true]::before{display:none" in css
