@@ -1145,6 +1145,7 @@ dz.addEventListener("dragleave", () => dz.classList.remove("over"));
 dz.addEventListener("drop", e => {
   e.preventDefault(); dz.classList.remove("over");
   if (!CFG?.desktop) toast("Dropping files works in the app window. Here, use Add files or Add folder.");
+  else if (CFG.platform === "Darwin") toast("On a Mac, use Add files or Add folder: dropping files onto the window doesn't work yet.");
 });
 window.addEventListener("dragover", e => e.preventDefault());       // a file dropped elsewhere must not replace the page
 window.addEventListener("drop", e => e.preventDefault());

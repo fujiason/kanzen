@@ -3229,3 +3229,11 @@ def test_the_mac_build_stops_when_a_library_needs_a_newer_macos_than_the_app_pro
         got_floor, found = check_mac_app.problems(tmp_path / "Kanzen.app")
         assert got_floor == floor and bool(found) == bad and all("MacOS/Kanzen" in f for f in found), found
 
+
+def test_the_mac_window_leaves_dropping_files_to_the_add_buttons(monkeypatch):
+    from kanzen import desktop
+    monkeypatch.setattr(desktop.paths, "SYSTEM", "Darwin")
+    assert desktop.Desktop().bind_drop() is None             # no window at all: anything that touched one would fail
+    js = (ROOT / "kanzen" / "static" / "app.js").read_text(encoding="utf-8")
+    drop = js[js.index('dz.addEventListener("drop"'):js.index('window.addEventListener("dragover"')]
+    assert 'CFG.platform === "Darwin"' in drop and "use Add files or Add folder" in drop
