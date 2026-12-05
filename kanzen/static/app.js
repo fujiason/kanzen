@@ -257,7 +257,7 @@ function renderSeriesHead() {
   if (S.md_id) chips.push(`<span class="chip adv-only"><a href="https://mangadex.org/title/${esc(S.md_id)}">MangaDex</a></span>`);
   if (S.associated.length) chips.push(`<span class="chip adv-only">Also called ${esc(S.associated.slice(0, 2).join(", "))}</span>`);
   $("#sChips").innerHTML = chips.join("");
-  $("#goOnline")?.addEventListener("click", e => { e.preventDefault(); goOnline(); });
+  $("#goOnline")?.addEventListener("click", e => { e.preventDefault(); whileBusy(e.currentTarget, "Checking\u2026", goOnline); });
   $("#perVol").value = S.per_volume || CFG?.per_volume_default || 5;
   $("#linkBox").classList.toggle("adv-only", !local);
   $("#linkBox").classList.toggle("local", local);
@@ -949,14 +949,30 @@ if (!$("#libSort").value) $("#libSort").value = "title";
 $("#libSort").onchange = () => { store.set("lib-sort", $("#libSort").value); renderLibrary(); };
 $("#libGridBtn").onclick = () => { store.set("lib-view", "grid"); renderLibrary(); };
 $("#libListBtn").onclick = () => { store.set("lib-view", "list"); renderLibrary(); };
-$("#libRefresh").onclick = () => loadLibrary().then(ok => {
+// Show a busy state on a button (or link) from click to finish; a second click while busy does nothing.
+async function whileBusy(el, label, work) {
+  if (!el || el.getAttribute("aria-busy") === "true") return;
+  const was = el.textContent;
+  el.setAttribute("aria-busy", "true");
+  el.setAttribute("aria-disabled", "true");
+  if (el.tagName === "BUTTON") el.disabled = true;
+  el.textContent = label;
+  try { return await work(); }
+  finally {
+    el.removeAttribute("aria-busy");
+    el.removeAttribute("aria-disabled");
+    if (el.tagName === "BUTTON") el.disabled = false;
+    el.textContent = was;
+  }
+}
+$("#libRefresh").onclick = () => whileBusy($("#libRefresh"), "Refreshing\u2026", () => loadLibrary().then(ok => {
   if (ok) toast("Library refreshed.");
   else if (ok === false && LIB) toast("The library couldn't be read just now. This is the list from before.");
-});
-$("#libCheck").onclick = async () => {
+}));
+$("#libCheck").onclick = () => whileBusy($("#libCheck"), "Checking\u2026", async () => {
   try { await api("updates", {}); openActivity(); toast("Checking every series for new chapters"); pollJobs(); }
   catch (err) { oops(err); }
-};
+});
 
 /* ---------------- converter options (built from the converter's own option list) ---------------- */
 function kccField(o, val) {
