@@ -844,6 +844,20 @@ def test_a_build_for_other_people_does_not_carry_the_builders_folder(tmp_path, m
     assert pillow and any(pillow[0].iterdir())                    # each library's own licence file comes along
 
 
+def test_a_mac_build_carries_its_build_stamp_and_licences_inside_the_app(tmp_path, monkeypatch):
+    res = tmp_path / (paths.APP_NAME + ".app") / "Contents" / "Resources"
+    res.mkdir(parents=True)
+    (tmp_path / paths.APP_NAME).mkdir()                           # PyInstaller leaves this folder next to the .app too
+    import subprocess
+    import sys
+    monkeypatch.setenv("KANZEN_RELEASE", "1")
+    r = subprocess.run([sys.executable, str(ROOT / "packaging" / "stamp_build.py"), str(tmp_path)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert json.loads((res / "build.json").read_text(encoding="utf-8"))["version"] == paths.VERSION
+    assert (res / "LICENSE.txt").is_file() and (res / "LICENSES" / "packages").is_dir()
+    assert not (tmp_path / paths.APP_NAME / "build.json").exists()   # what ships is the .app, not that folder
+
+
 def test_the_lock_file_pins_everything_the_app_needs():
     import re
     pins = dict(re.findall(r"^([A-Za-z0-9_.-]+)==(\S+)$", (ROOT / "requirements-lock.txt").read_text(encoding="utf-8"), re.M))
@@ -3181,3 +3195,37 @@ def test_slow_buttons_show_a_busy_state_and_cannot_be_clicked_twice():
         assert f'whileBusy($("{btn}")' in js
     assert 'whileBusy(e.currentTarget, "Checking' in js                 # Check site on a series page
     assert "prefers-reduced-motion" in css and "[aria-busy=true]::before{display:none" in css
+
+
+# ================================================================ macOS app (mac-support)
+def test_the_mac_build_names_its_dmg_by_version_and_checks_the_app_before_packing_it():
+    sh = (ROOT / "build_mac.sh").read_text(encoding="utf-8")
+    assert "Kanzen-$VER-mac.dmg" in sh and "-c requirements-lock.txt" in sh and "stamp_build.py" in sh
+    assert sh.index("check_mac_app.py") < sh.index("codesign --force") < sh.index("hdiutil create")
+    assert "codesign --verify" in sh and "|| true" not in sh                 # a failed signature stops the build
+    assert 'KANZEN_DATA="$(mktemp -d)"' in sh                               # building never touches your settings folder
+    spec = (ROOT / "packaging" / "Kanzen.spec").read_text(encoding="utf-8")
+    assert '"LSMinimumSystemVersion": "14.0"' in spec and '"CFBundleVersion": VERSION' in spec
+    assert '"_cffi_backend"' in spec and 'target_arch="arm64" if MAC' in spec
+
+
+@pytest.mark.skipif(paths.SYSTEM != "Darwin", reason="reads Mach-O files with macOS's own tools")
+def test_the_mac_build_stops_when_a_library_needs_a_newer_macos_than_the_app_promises(tmp_path):
+    import plistlib
+    import shutil
+    import sys
+    sys.path.insert(0, str(ROOT / "packaging"))
+    try:
+        import check_mac_app
+    finally:
+        sys.path.pop(0)
+    app = tmp_path / "Kanzen.app" / "Contents"
+    (app / "MacOS").mkdir(parents=True)
+    shutil.copy2(Path(sys.executable).resolve(), app / "MacOS" / "Kanzen")           # a real arm64 program
+    (app / "Resources").mkdir()
+    (app / "Resources" / "build.json").write_text("{}", encoding="utf-8")            # not Mach-O: ignored
+    for floor, bad in (("1.0", True), ("99.0", False)):
+        (app / "Info.plist").write_bytes(plistlib.dumps({"LSMinimumSystemVersion": floor}))
+        got_floor, found = check_mac_app.problems(tmp_path / "Kanzen.app")
+        assert got_floor == floor and bool(found) == bad and all("MacOS/Kanzen" in f for f in found), found
+
