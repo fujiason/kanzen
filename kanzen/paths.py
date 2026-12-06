@@ -4,7 +4,7 @@ import platform
 import sys
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 # The product name, in one place: the window title, the page, message boxes, the settings folder and the
 # program's file name all come from here.
 APP_NAME = "Kanzen"
