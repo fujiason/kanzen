@@ -617,6 +617,7 @@ def fake_install(tmp_path, monkeypatch, where="Kanzen"):
     monkeypatch.setattr(updater, "LOG", tmp_path / "last-update.log")
     monkeypatch.setattr(updater, "_failure", None)
     monkeypatch.delenv("LOCALAPPDATA", raising=False)
+    monkeypatch.setattr(updater.paths, "SYSTEM", "Windows")       # updating from a build folder is the Windows app's
     return updater, inst, src
 
 
@@ -1327,6 +1328,78 @@ def test_nightly_off_and_trouble_reaching_github(github):
     updater._rel.update(at=0, channel=None, found=None)
     assert updater.check(nightly, wait=True)["available"] is None and updater._rel["error"]     # nothing raised
     gh.server = type("S", (), {"shutdown": lambda s: None, "server_close": lambda s: None})()
+
+
+DMG = "Kanzen-9.9.9-mac.dmg"
+
+
+def test_windows_updates_ignore_the_mac_dmg_in_a_release(github):
+    updater, gh, inst = github                  # the fixture is a Windows copy
+    gh.release("latest", "v9.9.9", assets=[gh.name, DMG, "SHA256SUMS"])
+    a = updater.check({"updates": "stable"}, wait=True)["available"]
+    assert a["installer"]["name"] == gh.name and not a.get("notify_only")
+    assert not updater.INSTALLER_RE.match(DMG) and not updater.INSTALLER_RE.match("Kanzen-nightly-20261205-abcdef1-mac.dmg")
+    sums = f"{'b' * 64}  {DMG}\n{gh.sha}  {gh.name}\n"                       # SHA256SUMS lists both files
+    assert updater.checksum_for(sums, gh.name) == gh.sha and updater.checksum_for(sums, DMG) == "b" * 64
+    gh.release("latest", "v9.9.9", assets=[DMG, "SHA256SUMS"])                # a release with only a Mac build
+    updater._rel["at"] = 0
+    assert updater.check({"updates": "stable"}, wait=True)["available"] is None
+
+
+def mac_copy(updater, tmp_path, monkeypatch, info):
+    """A Kanzen.app whose build.json is in Contents/Resources, as build_mac.sh makes it."""
+    contents = tmp_path / "Applications" / "Kanzen.app" / "Contents"
+    (contents / "MacOS").mkdir(parents=True)
+    (contents / "Resources").mkdir()
+    (contents / "Resources" / "build.json").write_text(json.dumps(info), encoding="utf-8")
+    monkeypatch.setattr(updater, "EXE_DIR", contents / "MacOS")
+    monkeypatch.setattr(updater.paths, "SYSTEM", "Darwin")
+
+
+def test_a_mac_copy_is_told_about_a_new_release_and_downloads_nothing(github, tmp_path, monkeypatch):
+    updater, gh, inst = github
+    mac_copy(updater, tmp_path, monkeypatch, {"version": "1.0.0", "build": "20261204081500", "commit": "abc1234"})
+    stable = {"updates": "stable"}
+    gh.release("latest", "v9.9.9", assets=[gh.name, "SHA256SUMS"])            # no Mac build in it: nothing to say
+    assert updater.check(stable, wait=True)["available"] is None
+    gh.release("latest", "v9.9.9", assets=[gh.name, DMG, "SHA256SUMS"])
+    updater._rel["at"] = 0
+    info = updater.check(stable, wait=True)
+    a = info["available"]
+    assert info["kind"] == "release" and info["enabled"] and info["notify_only"] and info["current"]["version"] == "1.0.0"
+    assert a == {"kind": "stable", "version": "9.9.9", "build": "20300101043000", "notify_only": True,
+                 "page": updater.RELEASES_PAGE}         # GitHub's page link wasn't the project's: the Releases page instead
+    gh.release("latest", "v9.9.9", assets=[gh.name, DMG, "SHA256SUMS"],
+               html_url=updater.RELEASES_PAGE + "/tag/v9.9.9")
+    updater._rel["at"] = 0
+    assert updater.check(stable, wait=True)["available"]["page"] == updater.RELEASES_PAGE + "/tag/v9.9.9"
+    gh.release("tags/nightly", "nightly", commit="d" * 40, published="2026-12-05T04:30:00Z",
+               assets=["Kanzen-nightly-20261205-ddddddd-mac.dmg", "SHA256SUMS"])
+    n = updater.check({"updates": "nightly"}, wait=True)["available"]
+    assert n["kind"] == "nightly" and n["notify_only"] and "installer" not in n
+    off = updater.check({"updates": "off"}, wait=True)
+    assert off["available"] is None and not off["enabled"]
+    started = []
+    monkeypatch.setattr(updater.subprocess, "Popen", lambda *a, **k: started.append(a))
+    monkeypatch.setattr(updater.net, "download", lambda *a, **k: started.append(a))
+    with pytest.raises(RuntimeError, match="Releases page"):
+        updater.apply(stable)
+    assert not started and not any(h.startswith("/dl/") for h in gh.hits)    # nothing fetched but GitHub's answer
+
+
+def test_on_a_mac_the_update_bar_opens_the_release_page_instead_of_installing():
+    js = (ROOT / "kanzen" / "static" / "app.js").read_text(encoding="utf-8")
+    assert 'a.notify_only ? "Download" : "Restart and update"' in js
+    assert "if (UPD?.available?.notify_only) return openUrl(UPD.available.page);" in js
+
+
+def test_a_mac_build_of_your_own_does_not_try_to_update_itself(github, tmp_path, monkeypatch):
+    updater, gh, inst = github
+    dist = tmp_path / "dist"
+    (dist / paths.APP_NAME).mkdir(parents=True)
+    mac_copy(updater, tmp_path, monkeypatch, {"version": "1.0.0", "build": "20261204081500", "dist": str(dist)})
+    info = updater.check({"updates": "stable"}, wait=True)
+    assert info["kind"] == "local" and not info["enabled"] and info["available"] is None and not gh.hits
 
 
 @pytest.mark.skipif(os.name != "nt", reason="the update helper is a Windows script")

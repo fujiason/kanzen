@@ -1040,7 +1040,7 @@ class Handler(BaseHTTPRequestHandler):
                 if q.get("check"):          # the setup asks about the folder being typed: is it there, how many series
                     return self._send(200, {"found": {q["check"]: count_folders(q["check"])}})
                 return self._send(200, setup_info(s))
-            if u.path == "/api/update":     # is a newer build waiting? (installed Windows app only)
+            if u.path == "/api/update":     # is a newer build waiting? (installed app only; a Mac copy is only told)
                 return self._send(200, updater.check(s))
             if u.path == "/api/notices":    # the licence and third-party notices, for Settings > About
                 out = {}

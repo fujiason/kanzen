@@ -307,6 +307,7 @@ def test_update_check_finds_a_newer_build(tmp_path, monkeypatch):
         d.mkdir(parents=True)
         (d / "Kanzen.exe").write_bytes(b"")
         (d / "build.json").write_text(json.dumps({"version": "2.0.0", "build": b, "dist": str(dist)}))
+    monkeypatch.setattr(updater.paths, "SYSTEM", "Windows")       # updating from a build folder is the Windows app's
     monkeypatch.setattr(updater, "EXE_DIR", inst)
     r = updater.check()
     assert r["enabled"] and r["available"]["build"] == "20261204120000"
