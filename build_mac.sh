@@ -17,7 +17,9 @@ if [ -n "${PYTHON:-}" ]; then PY="$PYTHON"; elif [ -x "$ORG_PY" ]; then PY="$ORG
 "$BENV/bin/python" -m pip install --disable-pip-version-check -q -r requirements-build.txt -c requirements-lock.txt
 "$BENV/bin/python" packaging/make_icons.py
 # PyInstaller imports kanzen, which makes its settings folder: give it a throwaway one, not this user's
-KANZEN_DATA="$(mktemp -d)" "$BENV/bin/python" -m PyInstaller --noconfirm --clean --distpath "$DIST" --workpath "${TMPDIR:-/tmp}/kanzen-build" packaging/Kanzen.spec
+THROWAWAY="$(mktemp -d)"
+trap 'rm -rf "$THROWAWAY"' EXIT
+KANZEN_DATA="$THROWAWAY" "$BENV/bin/python" -m PyInstaller --noconfirm --clean --distpath "$DIST" --workpath "${TMPDIR:-/tmp}/kanzen-build" packaging/Kanzen.spec
 "$BENV/bin/python" packaging/stamp_build.py "$DIST"
 "$BENV/bin/python" packaging/check_mac_app.py "$DIST/Kanzen.app"
 VER="$("$BENV/bin/python" packaging/stamp_build.py --version)"

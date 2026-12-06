@@ -3203,7 +3203,8 @@ def test_the_mac_build_names_its_dmg_by_version_and_checks_the_app_before_packin
     assert "Kanzen-$VER-mac.dmg" in sh and "-c requirements-lock.txt" in sh and "stamp_build.py" in sh
     assert sh.index("check_mac_app.py") < sh.index("codesign --force") < sh.index("hdiutil create")
     assert "codesign --verify" in sh and "|| true" not in sh                 # a failed signature stops the build
-    assert 'KANZEN_DATA="$(mktemp -d)"' in sh                               # building never touches your settings folder
+    assert 'KANZEN_DATA="$THROWAWAY"' in sh and 'trap \'rm -rf "$THROWAWAY"\' EXIT' in sh   # a throwaway settings
+    # folder for the build, never yours, and it's gone afterwards
     spec = (ROOT / "packaging" / "Kanzen.spec").read_text(encoding="utf-8")
     assert '"LSMinimumSystemVersion": "14.0"' in spec and '"CFBundleVersion": VERSION' in spec
     assert '"_cffi_backend"' in spec and 'target_arch="arm64" if MAC' in spec
