@@ -11,7 +11,7 @@ texts of both are in the `LICENSES` folder of this repository and of every build
 
 | Component | Where | Licence |
 |---|---|---|
-| [Kindle Comic Converter](https://github.com/ciromattia/kcc) 10.1.0 | `vendor/kcc` (unmodified source; its Qt window is not used) | ISC, text below and in `vendor/kcc/LICENSE.txt`. Two of its files, `kindlecomicconverter/image.py` and `kindlecomicconverter/dualmetafix.py`, are **GPL-3.0-or-later** (see their headers; text in `LICENSES/GPL-3.0.txt`) |
+| [Kindle Comic Converter](https://github.com/ciromattia/kcc) 10.1.0 | `vendor/kcc` (its Qt window is not used; one local change: `makeZIP` in `kindlecomicconverter/comic2ebook.py` adds files in name order, so books keep reading order on macOS) | ISC, text below and in `vendor/kcc/LICENSE.txt`. Two of its files, `kindlecomicconverter/image.py` and `kindlecomicconverter/dualmetafix.py`, are **GPL-3.0-or-later** (see their headers; text in `LICENSES/GPL-3.0.txt`) |
 | [Pico CSS](https://picocss.com) 2.1.1 | `kanzen/static/vendor/pico.min.css` | MIT, text below |
 | Reviewer prompts adapted from [ECC](https://github.com/affaan-m/ECC) (commit `4adeee6`) | `.claude/agents/` (used by AI review, not shipped in the app) | MIT, text below |
 

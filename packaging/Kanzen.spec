@@ -28,7 +28,8 @@ a = Analysis(
         (os.path.join(ROOT, "THIRD_PARTY_NOTICES.md"), "."),
         (os.path.join(ROOT, "LICENSES"), "LICENSES"),             # full GPL-3.0 and AGPL-3.0 texts
     ],
-    hiddenimports=kcc_modules + collect_submodules("kanzen") + ["natsort", "slugify", "distro", "psutil"],
+    hiddenimports=kcc_modules + collect_submodules("kanzen") + ["natsort", "slugify", "distro", "psutil"]
+    + (["_cffi_backend"] if MAC else []),     # mozjpeg-lossless-optimization needs it; PyInstaller misses it on macOS
     excludes=["PySide6", "PyQt5", "PyQt6", "tkinter", "raven", "kindlecomicconverter.KCC_gui",
               "kindlecomicconverter.KCC_ui", "kindlecomicconverter.KCC_ui_editor", "kindlecomicconverter.KCC_rc"],
     noarchive=False,
@@ -41,6 +42,7 @@ exe = EXE(
     console=False,                      # a windowed app; KCC's output goes to a log file instead
     icon=os.path.join(ICONS, "icon.icns" if MAC else "icon.ico"),
     argv_emulation=False,
+    target_arch="arm64" if MAC else None,      # Apple Silicon Macs (M1 and later)
 )
 coll = COLLECT(exe, a.binaries, a.datas, name=APP_NAME)
 if MAC:
@@ -54,8 +56,9 @@ if MAC:
             "CFBundleName": APP_NAME,
             "CFBundleDisplayName": APP_NAME,
             "CFBundleShortVersionString": VERSION,
+            "CFBundleVersion": VERSION,
             "NSHighResolutionCapable": True,
-            "LSMinimumSystemVersion": "11.0",
+            "LSMinimumSystemVersion": "14.0",       # NumPy's arm64 wheels need macOS 14 (Sonoma)
             "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True},
         },
     )

@@ -13,8 +13,42 @@ from . import paths
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/130.0 Safari/537.36")
 TOOL_UA = f"{paths.APP_NAME}/{paths.VERSION} (personal library tool; +https://github.com/fujiason/kanzen)"      # for the public APIs (MangaDex, Wikipedia)
-_opener = urllib.request.build_opener()
-_handlers = []                      # the proxy, if one is set: every opener is built with these
+MAC_KEYCHAINS = ("/System/Library/Keychains/SystemRootCertificates.keychain",   # Apple's trusted roots
+                 "/Library/Keychains/System.keychain")                          # and ones an admin added
+
+
+def mac_tls_context():
+    """An HTTPS context that trusts the Mac's own root certificates. Python from python.org (which builds the
+    Mac app) looks for a certificate file that isn't there, so without this every site fails with
+    CERTIFICATE_VERIFY_FAILED. (Python on Windows already reads the system's store.) None if it can't be made."""
+    import ssl
+    import subprocess
+    pem = []
+    for chain in MAC_KEYCHAINS:
+        try:
+            r = subprocess.run(["/usr/bin/security", "find-certificate", "-a", "-p", chain],
+                               capture_output=True, text=True, timeout=20)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if r.returncode == 0:
+            pem.append(r.stdout)
+    if not any("BEGIN CERTIFICATE" in p for p in pem):
+        return None
+    ctx = ssl.create_default_context()          # verification and host names checked, as by default
+    ctx.load_verify_locations(cadata="".join(pem))
+    return ctx
+
+
+def _tls_handlers():
+    if paths.SYSTEM != "Darwin":
+        return []
+    ctx = mac_tls_context()
+    return [urllib.request.HTTPSHandler(context=ctx)] if ctx else []
+
+
+_tls = _tls_handlers()              # how HTTPS is checked (only set on a Mac): part of every opener
+_opener = urllib.request.build_opener(*_tls)
+_handlers = list(_tls)              # and the proxy, if one is set: every opener is built with these
 MAX_FILE = 50 * 1024 * 1024         # one page image is a few MB; nothing the app fetches should be larger
 MAX_TEXT = 16 * 1024 * 1024         # web pages and JSON answers
 
@@ -26,7 +60,7 @@ class Refused(OSError):
 def configure(proxy=None):
     """Route all requests through an HTTP(S) proxy, e.g. 'http://127.0.0.1:8080' (empty = direct)."""
     global _opener, _handlers
-    _handlers = [urllib.request.ProxyHandler({"http": proxy, "https": proxy})] if proxy else []
+    _handlers = _tls + ([urllib.request.ProxyHandler({"http": proxy, "https": proxy})] if proxy else [])
     _opener = urllib.request.build_opener(*_handlers)
 
 

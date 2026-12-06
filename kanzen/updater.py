@@ -10,6 +10,9 @@ newer release exists: the latest stable release, or the "nightly" pre-release, a
 runs it silently once this app has closed, and opens the app again.
 
 If anything goes wrong the version that was installed stays, opens again, and says what happened.
+
+On a Mac nothing is downloaded or run. A build from GitHub looks for a newer release the same way, and the
+page offers "Download", which opens the release's page in the browser; the person installs it from the .dmg.
 """
 import urllib.parse
 import json
@@ -35,6 +38,9 @@ CHANNELS = ("stable", "nightly", "off")
 CHECK_EVERY = 6 * 3600                               # seconds between looks at GitHub
 # a release has exactly one installer with a name like these, and a SHA256SUMS
 INSTALLER_RE = re.compile(r"^Kanzen-Setup-(\d+\.\d+\.\d+|nightly-\d{8}-[0-9a-f]{7})\.exe$")
+# the Mac build in the same release: only looked for, never downloaded (a Mac copy is told, not updated)
+MAC_DMG_RE = re.compile(r"^Kanzen-(\d+\.\d+\.\d+|nightly-\d{8}-[0-9a-f]{7})-mac\.dmg$")
+RELEASES_PAGE = "https://github.com/fujiason/kanzen/releases"
 SUMS = "SHA256SUMS"
 MAX_INSTALLER = 400 * 1024 * 1024
 DOWNLOAD_TIME = 20 * 60                              # seconds an installer download may take in all
@@ -146,8 +152,21 @@ def read_build(folder):
         return None
 
 
+def build_dir():
+    """Where build.json is: next to the program on Windows, in Kanzen.app/Contents/Resources on a Mac."""
+    if not EXE_DIR:
+        return None
+    return EXE_DIR.parent / "Resources" if paths.SYSTEM == "Darwin" else EXE_DIR
+
+
 def current():
-    return read_build(EXE_DIR) if EXE_DIR else None
+    d = build_dir()
+    return read_build(d) if d else None
+
+
+def notify_only():
+    """A copy that is told about a new version but never downloads or installs one itself: a Mac."""
+    return paths.SYSTEM == "Darwin"
 
 
 def source_dir(cur=None):
@@ -197,15 +216,17 @@ def _stamp(iso):
 
 def find_release(channel, cur):
     """The release this copy should move to, or None if it is up to date (or the release isn't one this app
-    can install: it must carry exactly one installer and a SHA256SUMS file). Raises OSError when GitHub
-    can't be asked (offline, rate limit), ValueError when its answer makes no sense."""
+    can install: it must carry exactly one installer and a SHA256SUMS file). On a Mac (notify_only) the
+    release must carry exactly one Mac .dmg instead, and the answer has only the release's page to open.
+    Raises OSError when GitHub can't be asked (offline, rate limit), ValueError when its answer makes no sense."""
     url = REPO_API + ("/releases/tags/nightly" if channel == "nightly" else "/releases/latest")
     rel = net.fetch_json(url, ua=net.TOOL_UA, headers={"Accept": "application/vnd.github+json"}, timeout=15, retries=1)
     if not isinstance(rel, dict) or rel.get("draft"):
         return None
     assets = [a for a in rel.get("assets") or [] if isinstance(a, dict) and isinstance(a.get("name"), str)
               and asset_url_ok(a.get("browser_download_url"))]
-    installers = [a for a in assets if INSTALLER_RE.match(a["name"])]
+    mac = notify_only()
+    installers = [a for a in assets if (MAC_DMG_RE if mac else INSTALLER_RE).match(a["name"])]
     sums = [a for a in assets if a["name"] == SUMS]
     if len(installers) != 1 or len(sums) != 1:
         return None
@@ -225,6 +246,10 @@ def find_release(channel, cur):
         if rel.get("prerelease") or not new or not mine or new <= mine:
             return None
         version = str(rel.get("tag_name")).strip().lstrip("v")
+    if mac:                                     # nothing to download here: the person gets it from the page
+        page = str(rel.get("html_url") or "")
+        return {"kind": channel, "version": version, "build": published, "notify_only": True,
+                "page": page if page.startswith(RELEASES_PAGE + "/") else RELEASES_PAGE}
     a = installers[0]
     return {"kind": channel, "version": version, "build": published, "page": str(rel.get("html_url") or ""),
             "installer": {"name": a["name"], "url": a["browser_download_url"], "size": int(a.get("size") or 0)},
@@ -276,16 +301,19 @@ def check(settings=None, wait=False):
     cur = current()
     src = source_dir(cur)
     out = {"enabled": False, "kind": None, "channel": channel_of(settings), "current": cur, "available": None,
-           "source": str(src) if src else None, "failed": last_failure(), "log": str(LOG)}
+           "source": str(src) if src else None, "failed": last_failure(), "log": str(LOG),
+           "notify_only": notify_only()}
     if not cur or not EXE_DIR:
         return out
     if not src:                                 # a build from GitHub
         out["kind"] = "release"
-        if out["channel"] != "off" and paths.SYSTEM == "Windows":
+        if out["channel"] != "off" and paths.SYSTEM in ("Windows", "Darwin"):
             out["enabled"] = True
             out["available"] = _release_state(out["channel"], cur, wait)
         return out
     out["kind"] = "local"
+    if notify_only():                           # a Mac build of your own: rebuild it to update it
+        return out
     try:
         if not src.is_dir() or src.resolve() == EXE_DIR:
             return out
@@ -388,6 +416,8 @@ def apply(settings=None, busy=None):
     One at a time: a second call while one is under way is refused. `busy()` is asked again after the
     download, in case a job started meanwhile."""
     global _handed_over
+    if notify_only():
+        raise RuntimeError("On a Mac, download the new version from the Releases page and open the .dmg.")
     if updating() or not _applying.acquire(blocking=False):
         raise RuntimeError("An update is already being installed.")
     try:

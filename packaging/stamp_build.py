@@ -96,6 +96,9 @@ if __name__ == "__main__":
     if not release:
         info["dist"] = str(dist)
     out = dist / app_name()
+    bundle = dist / (app_name() + ".app") / "Contents" / "Resources"
+    if bundle.is_dir():                     # a Mac build: the .app is what ships, and its files live in here
+        out = bundle
     (out / "build.json").write_text(json.dumps(info, indent=1), encoding="utf-8")
     for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):         # next to the program, where people look
         shutil.copy2(ROOT / name, out / (name + ".txt" if "." not in name else name))

@@ -1,6 +1,6 @@
 # Kanzen
 
-A manga library manager, e-reader converter and reader for Windows, in one app.
+A manga library manager, e-reader converter and reader for Windows and macOS, in one app.
 
 **Pick a series, pick your e-reader, click once: Kanzen turns it into a shelf of properly named, Kindle-ready volumes, and you can read them offline in the app too.**
 
@@ -31,7 +31,8 @@ flowchart LR
 
 ## Download and install
 
-Kanzen runs on Windows 10 and 11, 64-bit.
+Kanzen runs on Windows 10 and 11, 64-bit, and on Macs with Apple silicon (M1 or later) running macOS 14
+Sonoma or later. For a Mac, see [On a Mac](#on-a-mac) below.
 
 1. Open the [Releases page](https://github.com/fujiason/kanzen/releases).
    - **Latest** is the stable version. Take this one.
@@ -55,6 +56,23 @@ Good to know:
 - **Uninstalling** from Settings > Apps removes the program. Your settings (`%APPDATA%\Kanzen`) and your
   library are left alone.
 
+### On a Mac
+
+1. On the [Releases page](https://github.com/fujiason/kanzen/releases), download `Kanzen-….-mac.dmg`
+   (the nightly's is named `Kanzen-nightly-…-mac.dmg`).
+2. Open it and drag **Kanzen** onto **Applications**.
+3. Open Kanzen from Applications. The first time, macOS says it can't check the app, because it isn't signed
+   with an Apple developer certificate. Click **Done**, then open **System Settings > Privacy & Security**,
+   scroll down to the message about Kanzen and click **Open Anyway**. Do that only for a file you downloaded
+   from the Releases page above.
+
+Good to know:
+
+- **Checking the download (optional)**: in Terminal, `shasum -a 256` followed by the file's name must show
+  the same value as the file's line in `SHA256SUMS`.
+- **Adding books**: use **Add files** or **Add folder**. Dropping files onto the window doesn't work on a Mac yet.
+- **Uninstalling**: drag Kanzen from Applications to the Trash. Your settings and your library are left alone.
+
 ### Updates
 
 The app looks on GitHub when it starts and every few hours. When there is a newer version, a bar offers
@@ -64,6 +82,9 @@ conversion is running, and your settings and library are not touched.
 
 **Settings > About > Updates** chooses what it looks for: *Stable releases* (the default), *Nightly builds*,
 or *Off*.
+
+**On a Mac** the app doesn't update itself. The bar says when a new version is out, and **Download** opens
+its Releases page; install it from the `.dmg` as above, over the one you have.
 
 To hear about new versions from GitHub as well: on the repository page, **Watch → Custom → Releases**.
 
@@ -113,7 +134,8 @@ Search and downloads use connectors for Weeb Central, MangaPill and MangaDex (`k
 
 ## Where things are
 
-- **Settings**: `%APPDATA%\Kanzen\` (`settings.json`, your reading positions, cached covers).
+- **Settings**: `%APPDATA%\Kanzen\` on Windows, `~/Library/Application Support/Kanzen/` on a Mac
+  (`settings.json`, your reading positions, cached covers). In Finder, **Go > Go to Folder** and paste the path.
 - **Library**: the folder you choose in the setup. If HakuNeko is installed, its download folder is suggested. Each series folder holds `Chapter N` folders, `Volume N` folders, the finished books and a `series.json` with that series' settings.
 - Only one copy runs at a time. Opening the app again brings the open window forward.
 - Earlier private versions had another name. On its first start Kanzen copies their settings, reading positions and covers into `%APPDATA%\Kanzen\` and leaves the old folder as it was.
@@ -126,13 +148,14 @@ Search and downloads use connectors for Weeb Central, MangaPill and MangaDex (`k
 
 ## Building
 
-Needs Windows and Python 3.13.
+Needs Windows and Python 3.13 for the Windows app, or a Mac with Apple silicon and Python 3.13 for the Mac app.
 
 `build_windows.bat` builds the app into `%USERPROFILE%\.kanzen\dist\Kanzen\` (set `KANZEN_DIST` to build somewhere else). With [Inno Setup 6](https://jrsoftware.org/isinfo.php) installed it also makes `Kanzen-Setup-<version>.exe`, the installer people download. That installer is the normal way to install Kanzen. The libraries in a build are the versions pinned in `requirements-lock.txt`.
 
 Set `KANZEN_RELEASE=1` for a build you give to other people. It leaves the path of your build folder out of `build.json` (it is shown in Settings > About), and such a build updates itself from GitHub Releases, not from a folder on your computer.
 
-**On GitHub.** Every pull request runs the tests (`test.yml`). A nightly build of `main` is published as the `nightly` pre-release (`nightly.yml`), and pushing a tag such as `v1.0.0` that matches `VERSION` builds the installer and attaches it to a Release (`release.yml`). See `docs/MAINTAINING.md`.
+**On GitHub.** Every pull request runs the tests (`test.yml`). A nightly build of `main` is published as the `nightly` pre-release (`nightly.yml`), and pushing a tag such as `v1.0.0` that matches `VERSION` builds the installer and the Mac `.dmg` and attaches them to a Release (`release.yml`). The nightly and the
+release builds run the tests on Windows and on macOS. See `docs/MAINTAINING.md`.
 
 **For development only: installing your own build without the installer.** `packaging\install_windows.ps1` copies a local build into place with a Start menu entry and an entry in Settings > Apps:
 
@@ -162,7 +185,11 @@ The tests run offline, on their own settings folder and a throwaway library, so 
 
 `tests/e2e.py` runs a full download and conversion against the real sources in a throwaway library; keep it to a short series and a couple of volumes.
 
-`build_mac.sh` is an untested starting point for a macOS build.
+**On a Mac**, `build_mac.sh` builds `dist/Kanzen.app` and `dist/Kanzen-<version>-mac.dmg`. Use Python 3.13
+from [python.org](https://www.python.org/downloads/macos/): Homebrew's Python makes an app that only opens on
+the macOS it was built on, and the build stops if that happens. The app is signed ad hoc (no Apple developer
+certificate), so Gatekeeper asks once, as described in [On a Mac](#on-a-mac). To run from source on a Mac,
+use `python3.13 -m venv .venv`, `source .venv/bin/activate`, then the same commands as above.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how changes are reviewed.
 

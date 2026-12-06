@@ -1145,6 +1145,7 @@ dz.addEventListener("dragleave", () => dz.classList.remove("over"));
 dz.addEventListener("drop", e => {
   e.preventDefault(); dz.classList.remove("over");
   if (!CFG?.desktop) toast("Dropping files works in the app window. Here, use Add files or Add folder.");
+  else if (CFG.platform === "Darwin") toast("On a Mac, use Add files or Add folder: dropping files onto the window doesn't work yet.");
 });
 window.addEventListener("dragover", e => e.preventDefault());       // a file dropped elsewhere must not replace the page
 window.addEventListener("drop", e => e.preventDefault());
@@ -1213,6 +1214,7 @@ async function checkUpdate() {
     $("#updateText").textContent = a.kind === "stable" ? `${APP} ${a.version} is out.`
       : a.kind === "nightly" ? `A newer nightly build is out (${fmtBuild(a.build)}).`
       : `A new version is ready: ${a.version}, built ${fmtBuild(a.build)}.`;
+    $("#updateGo").textContent = a.notify_only ? "Download" : "Restart and update";   // a Mac opens the release page
     $("#updateBar").classList.remove("hidden");
   } else $("#updateBar").classList.add("hidden");
   renderAbout();
@@ -1226,10 +1228,12 @@ function renderAbout() {
   // a build from GitHub chooses where its updates come from; a build of your own updates from its build folder
   $("#updatesRow").classList.toggle("hidden", UPD?.kind !== "release");
   $("#updatesHint").textContent = CFG.updates === "off" ? `${APP} won't look for new versions.`
+    : UPD?.notify_only ? `${APP} looks on GitHub when it starts and every few hours, and tells you when there is a new version to download.`
     : `${APP} looks on GitHub when it starts and every few hours, and asks before installing anything.`;
 }
 $("#updateLater").onclick = () => { updSnoozed = UPD?.available?.build || ""; $("#updateBar").classList.add("hidden"); };
 $("#updateGo").onclick = async () => {
+  if (UPD?.available?.notify_only) return openUrl(UPD.available.page);    // a Mac downloads it from GitHub itself
   const release = UPD?.kind === "release", was = $("#updateText").textContent;
   $$("#updateBar button").forEach(b => b.disabled = true);
   if (release) $("#updateText").textContent = "Downloading the update. This can take a minute.";

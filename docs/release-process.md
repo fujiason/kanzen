@@ -4,7 +4,7 @@
 
 | | Manual tag | release-please |
 |---|---|---|
-| Moving parts | `release.yml` only | an extra workflow, a config and manifest file, and a bot PR that stays open |
+| Moving parts | `release.yml` only (its Windows and macOS jobs) | an extra workflow, a config and manifest file, and a bot PR that stays open |
 | Version source | `VERSION` in `kanzen/paths.py`, checked against the tag | needs a custom "generic" updater to rewrite `VERSION` in a `.py` file |
 | Commit messages | anything | Conventional Commits needed for sensible bumps and changelogs; squash titles from outside contributors and the daily session would have to follow them |
 | Changelog | GitHub's auto-generated notes (list of merged PRs) | `CHANGELOG.md` maintained in the repo |

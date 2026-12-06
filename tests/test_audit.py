@@ -617,9 +617,11 @@ def fake_install(tmp_path, monkeypatch, where="Kanzen"):
     monkeypatch.setattr(updater, "LOG", tmp_path / "last-update.log")
     monkeypatch.setattr(updater, "_failure", None)
     monkeypatch.delenv("LOCALAPPDATA", raising=False)
+    monkeypatch.setattr(updater.paths, "SYSTEM", "Windows")       # updating from a build folder is the Windows app's
     return updater, inst, src
 
 
+@pytest.mark.skipif(os.name != "nt", reason="the update helper is a Windows script")
 def test_the_updater_starts_its_helper_with_the_right_folders(tmp_path, monkeypatch):
     updater, inst, src = fake_install(tmp_path, monkeypatch)
     started = []
@@ -841,6 +843,20 @@ def test_a_build_for_other_people_does_not_carry_the_builders_folder(tmp_path, m
     assert (out / "LICENSE.txt").is_file() and (out / "LICENSES" / "GPL-3.0.txt").is_file()
     pillow = [d for d in (out / "LICENSES" / "packages").iterdir() if d.name.lower().startswith("pillow-")]
     assert pillow and any(pillow[0].iterdir())                    # each library's own licence file comes along
+
+
+def test_a_mac_build_carries_its_build_stamp_and_licences_inside_the_app(tmp_path, monkeypatch):
+    res = tmp_path / (paths.APP_NAME + ".app") / "Contents" / "Resources"
+    res.mkdir(parents=True)
+    (tmp_path / paths.APP_NAME).mkdir()                           # PyInstaller leaves this folder next to the .app too
+    import subprocess
+    import sys
+    monkeypatch.setenv("KANZEN_RELEASE", "1")
+    r = subprocess.run([sys.executable, str(ROOT / "packaging" / "stamp_build.py"), str(tmp_path)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert json.loads((res / "build.json").read_text(encoding="utf-8"))["version"] == paths.VERSION
+    assert (res / "LICENSE.txt").is_file() and (res / "LICENSES" / "packages").is_dir()
+    assert not (tmp_path / paths.APP_NAME / "build.json").exists()   # what ships is the .app, not that folder
 
 
 def test_the_lock_file_pins_everything_the_app_needs():
@@ -1314,6 +1330,79 @@ def test_nightly_off_and_trouble_reaching_github(github):
     gh.server = type("S", (), {"shutdown": lambda s: None, "server_close": lambda s: None})()
 
 
+DMG = "Kanzen-9.9.9-mac.dmg"
+
+
+def test_windows_updates_ignore_the_mac_dmg_in_a_release(github):
+    updater, gh, inst = github                  # the fixture is a Windows copy
+    gh.release("latest", "v9.9.9", assets=[gh.name, DMG, "SHA256SUMS"])
+    a = updater.check({"updates": "stable"}, wait=True)["available"]
+    assert a["installer"]["name"] == gh.name and not a.get("notify_only")
+    assert not updater.INSTALLER_RE.match(DMG) and not updater.INSTALLER_RE.match("Kanzen-nightly-20261205-abcdef1-mac.dmg")
+    sums = f"{'b' * 64}  {DMG}\n{gh.sha}  {gh.name}\n"                       # SHA256SUMS lists both files
+    assert updater.checksum_for(sums, gh.name) == gh.sha and updater.checksum_for(sums, DMG) == "b" * 64
+    gh.release("latest", "v9.9.9", assets=[DMG, "SHA256SUMS"])                # a release with only a Mac build
+    updater._rel["at"] = 0
+    assert updater.check({"updates": "stable"}, wait=True)["available"] is None
+
+
+def mac_copy(updater, tmp_path, monkeypatch, info):
+    """A Kanzen.app whose build.json is in Contents/Resources, as build_mac.sh makes it."""
+    contents = tmp_path / "Applications" / "Kanzen.app" / "Contents"
+    (contents / "MacOS").mkdir(parents=True)
+    (contents / "Resources").mkdir()
+    (contents / "Resources" / "build.json").write_text(json.dumps(info), encoding="utf-8")
+    monkeypatch.setattr(updater, "EXE_DIR", contents / "MacOS")
+    monkeypatch.setattr(updater.paths, "SYSTEM", "Darwin")
+
+
+def test_a_mac_copy_is_told_about_a_new_release_and_downloads_nothing(github, tmp_path, monkeypatch):
+    updater, gh, inst = github
+    mac_copy(updater, tmp_path, monkeypatch, {"version": "1.0.0", "build": "20261204081500", "commit": "abc1234"})
+    stable = {"updates": "stable"}
+    gh.release("latest", "v9.9.9", assets=[gh.name, "SHA256SUMS"])            # no Mac build in it: nothing to say
+    assert updater.check(stable, wait=True)["available"] is None
+    gh.release("latest", "v9.9.9", assets=[gh.name, DMG, "SHA256SUMS"])
+    updater._rel["at"] = 0
+    info = updater.check(stable, wait=True)
+    a = info["available"]
+    assert info["kind"] == "release" and info["enabled"] and info["notify_only"] and info["current"]["version"] == "1.0.0"
+    assert a == {"kind": "stable", "version": "9.9.9", "build": "20300101043000", "notify_only": True,
+                 "page": updater.RELEASES_PAGE}         # GitHub's page link wasn't the project's: the Releases page instead
+    gh.release("latest", "v9.9.9", assets=[gh.name, DMG, "SHA256SUMS"],
+               html_url=updater.RELEASES_PAGE + "/tag/v9.9.9")
+    updater._rel["at"] = 0
+    assert updater.check(stable, wait=True)["available"]["page"] == updater.RELEASES_PAGE + "/tag/v9.9.9"
+    gh.release("tags/nightly", "nightly", commit="d" * 40, published="2026-12-05T04:30:00Z",
+               assets=["Kanzen-nightly-20261205-ddddddd-mac.dmg", "SHA256SUMS"])
+    n = updater.check({"updates": "nightly"}, wait=True)["available"]
+    assert n["kind"] == "nightly" and n["notify_only"] and "installer" not in n
+    off = updater.check({"updates": "off"}, wait=True)
+    assert off["available"] is None and not off["enabled"]
+    started = []
+    monkeypatch.setattr(updater.subprocess, "Popen", lambda *a, **k: started.append(a))
+    monkeypatch.setattr(updater.net, "download", lambda *a, **k: started.append(a))
+    with pytest.raises(RuntimeError, match="Releases page"):
+        updater.apply(stable)
+    assert not started and not any(h.startswith("/dl/") for h in gh.hits)    # nothing fetched but GitHub's answer
+
+
+def test_on_a_mac_the_update_bar_opens_the_release_page_instead_of_installing():
+    js = (ROOT / "kanzen" / "static" / "app.js").read_text(encoding="utf-8")
+    assert 'a.notify_only ? "Download" : "Restart and update"' in js
+    assert "if (UPD?.available?.notify_only) return openUrl(UPD.available.page);" in js
+
+
+def test_a_mac_build_of_your_own_does_not_try_to_update_itself(github, tmp_path, monkeypatch):
+    updater, gh, inst = github
+    dist = tmp_path / "dist"
+    (dist / paths.APP_NAME).mkdir(parents=True)
+    mac_copy(updater, tmp_path, monkeypatch, {"version": "1.0.0", "build": "20261204081500", "dist": str(dist)})
+    info = updater.check({"updates": "stable"}, wait=True)
+    assert info["kind"] == "local" and not info["enabled"] and info["available"] is None and not gh.hits
+
+
+@pytest.mark.skipif(os.name != "nt", reason="the update helper is a Windows script")
 def test_the_installer_is_checked_before_it_is_run(github, monkeypatch, tmp_path):
     updater, gh, inst = github
     work = tmp_path / "temp"
@@ -2458,6 +2547,27 @@ def test_prologues_are_inside_the_book_before_chapter_one(site, monkeypatch):
     assert server.plan(settings, st)["volumes"][0]["cbz_exists"] and not server.plan(settings, st)["volumes"][0]["stale"]
 
 
+def test_a_book_is_zipped_in_reading_order_whatever_order_the_disk_lists_files(tmp_path, monkeypatch):
+    kcc.paths.use_kcc()
+    c2e = kcc._import()[0]
+    monkeypatch.setattr(c2e, "available_archive_tools", lambda: [])               # KCC's own zip writer, not 7-Zip
+    images = tmp_path / "Images"
+    for d in ("0000 Prologue 15", "0001 Chapter 1", "0002 Chapter 2"):
+        (images / d).mkdir(parents=True)
+        for f in ("kcc-0001.jpg", "kcc-0002.jpg"):
+            (images / d / f).write_bytes(b"x")
+    real = os.walk
+
+    def backwards(top, *a, **k):                                                 # a file system that lists names out of order (APFS)
+        for dirpath, dirnames, filenames in real(top, *a, **k):
+            dirnames.reverse()
+            yield dirpath, dirnames, filenames[::-1]
+    monkeypatch.setattr(c2e.os, "walk", backwards)
+    book = c2e.makeZIP(str(tmp_path / "Book"), str(images))
+    assert [n.replace("\\", "/") for n in zip_names(book)] == [
+        f"{d}/{f}" for d in ("0000 Prologue 15", "0001 Chapter 1", "0002 Chapter 2") for f in ("kcc-0001.jpg", "kcc-0002.jpg")]
+
+
 def test_the_reader_lists_local_prologues_first_and_in_number_order(tmp_path):
     sdir = tmp_path / "S"
     for n in ("Prologue 2", "Prologue 10", "Prologue", "Chapter 1", "Chapter 2", "Chapter 10", "Omake"):
@@ -3158,3 +3268,76 @@ def test_slow_buttons_show_a_busy_state_and_cannot_be_clicked_twice():
         assert f'whileBusy($("{btn}")' in js
     assert 'whileBusy(e.currentTarget, "Checking' in js                 # Check site on a series page
     assert "prefers-reduced-motion" in css and "[aria-busy=true]::before{display:none" in css
+
+
+# ================================================================ macOS app (mac-support)
+def test_the_mac_build_names_its_dmg_by_version_and_checks_the_app_before_packing_it():
+    sh = (ROOT / "build_mac.sh").read_text(encoding="utf-8")
+    assert "Kanzen-$VER-mac.dmg" in sh and "-c requirements-lock.txt" in sh and "stamp_build.py" in sh
+    assert sh.index("check_mac_app.py") < sh.index("codesign --force") < sh.index("hdiutil create")
+    assert "codesign --verify" in sh and "|| true" not in sh                 # a failed signature stops the build
+    assert 'KANZEN_DATA="$THROWAWAY"' in sh and 'trap \'rm -rf "$THROWAWAY"\' EXIT' in sh   # a throwaway settings
+    # folder for the build, never yours, and it's gone afterwards
+    spec = (ROOT / "packaging" / "Kanzen.spec").read_text(encoding="utf-8")
+    assert '"LSMinimumSystemVersion": "14.0"' in spec and '"CFBundleVersion": VERSION' in spec
+    assert '"_cffi_backend"' in spec and 'target_arch="arm64" if MAC' in spec
+
+
+@pytest.mark.skipif(paths.SYSTEM != "Darwin", reason="reads Mach-O files with macOS's own tools")
+def test_the_mac_build_stops_when_a_library_needs_a_newer_macos_than_the_app_promises(tmp_path):
+    import plistlib
+    import shutil
+    import sys
+    sys.path.insert(0, str(ROOT / "packaging"))
+    try:
+        import check_mac_app
+    finally:
+        sys.path.pop(0)
+    app = tmp_path / "Kanzen.app" / "Contents"
+    (app / "MacOS").mkdir(parents=True)
+    shutil.copy2(Path(sys.executable).resolve(), app / "MacOS" / "Kanzen")           # a real arm64 program
+    (app / "Resources").mkdir()
+    (app / "Resources" / "build.json").write_text("{}", encoding="utf-8")            # not Mach-O: ignored
+    for floor, bad in (("1.0", True), ("99.0", False)):
+        (app / "Info.plist").write_bytes(plistlib.dumps({"LSMinimumSystemVersion": floor}))
+        got_floor, found = check_mac_app.problems(tmp_path / "Kanzen.app")
+        assert got_floor == floor and bool(found) == bad and all("MacOS/Kanzen" in f for f in found), found
+
+
+def test_the_mac_window_leaves_dropping_files_to_the_add_buttons(monkeypatch):
+    from kanzen import desktop
+    monkeypatch.setattr(desktop.paths, "SYSTEM", "Darwin")
+    assert desktop.Desktop().bind_drop() is None             # no window at all: anything that touched one would fail
+    js = (ROOT / "kanzen" / "static" / "app.js").read_text(encoding="utf-8")
+    drop = js[js.index('dz.addEventListener("drop"'):js.index('window.addEventListener("dragover"')]
+    assert 'CFG.platform === "Darwin"' in drop and "use Add files or Add folder" in drop
+
+
+def test_https_on_a_mac_trusts_the_macs_own_certificates_and_windows_is_left_as_it_was(monkeypatch):
+    import ssl
+    import subprocess
+    import urllib.request
+    monkeypatch.setattr(net.paths, "SYSTEM", "Windows")
+    assert net._tls_handlers() == []                                         # Windows' Python reads its own store
+    monkeypatch.setattr(net.paths, "SYSTEM", "Darwin")
+    ctx = ssl.create_default_context()
+    monkeypatch.setattr(net, "mac_tls_context", lambda: ctx)
+    (h,) = net._tls_handlers()
+    assert isinstance(h, urllib.request.HTTPSHandler) and h._context is ctx
+    for name in ("_tls", "_handlers", "_opener"):                            # put back after the test
+        monkeypatch.setattr(net, name, getattr(net, name))
+    net._tls = [h]
+    net.configure("http://127.0.0.1:8080")                                   # a proxy keeps the Mac's certificates
+    assert net._handlers[0] is h and isinstance(net._handlers[1], urllib.request.ProxyHandler)
+    assert h in net._opener.handlers
+    monkeypatch.undo()                                                       # the real mac_tls_context again
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 1, "", "no keychain"))
+    assert net.mac_tls_context() is None                                     # nothing readable: Python's default stays
+
+
+@pytest.mark.skipif(paths.SYSTEM != "Darwin", reason="reads this Mac's keychains")
+def test_the_mac_context_holds_the_system_roots_and_still_checks_names():
+    import ssl
+    ctx = net.mac_tls_context()
+    assert ctx.cert_store_stats()["x509_ca"] > 50
+    assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname

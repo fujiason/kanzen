@@ -53,6 +53,11 @@ class Desktop:
 
     def bind_drop(self):
         """Files dropped on the window arrive with their full paths (pywebview adds pywebviewFullPath)."""
+        if paths.SYSTEM == "Darwin":
+            # pywebview listens for drops through evaluate_js, which wraps the script in eval(); in WebKit the
+            # page's Content-Security-Policy (script-src 'self') refuses that. So no dropping on a Mac: the page
+            # points to Add files and Add folder instead. (WebView2 on Windows doesn't apply the CSP to it.)
+            return
         try:
             from webview.dom import DOMEventHandler
         except ImportError:
