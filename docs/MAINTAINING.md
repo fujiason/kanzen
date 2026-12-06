@@ -6,8 +6,8 @@ How the project runs day to day with about ten minutes of the owner's time. The 
 |---|---|---|
 | `test.yml` (Tests) | every PR, every push to `main` | offline tests on Windows; the required `test` check |
 | `ai-review.yml` (AI Review) | after Tests pass on a PR; `/review`; `/merge` | Claude reviews the PR, labels it, may approve automatic PRs; `/merge` squash-merges |
-| `nightly.yml` | daily, if `main` changed | builds the installer, replaces the `nightly` pre-release |
-| `release.yml` | push of a `v*` tag | builds a stable release with SHA256SUMS and notes |
+| `nightly.yml` | daily, if `main` changed | tests on Windows and macOS, builds the installer and the Mac `.dmg`, replaces the `nightly` pre-release |
+| `release.yml` | push of a `v*` tag | tests on Windows and macOS, builds a stable release (installer and Mac `.dmg`) with SHA256SUMS and notes |
 | `site-check.yml` | daily | live check of the three sites; opens/updates/closes one `source broken` issue |
 | `stale.yml` | weekly | reminds after 60 days, closes 14 days later (exempt: pinned, security, accepted; the site check's own issue is pinned, but user-filed "source broken" issues may go stale) |
 | Dependabot | weekly | one grouped PR for Python packages, one for Actions |
@@ -47,9 +47,11 @@ The simplest flow, no extra tooling:
    git tag v1.1.0
    git push origin v1.1.0
    ```
-3. `release.yml` checks that the tag equals `v` + `VERSION` and is on `main`, runs the tests, builds with
-   `KANZEN_RELEASE=1`, and creates the GitHub Release with `Kanzen-Setup-1.1.0.exe`, `SHA256SUMS` and
-   auto-generated notes. Edit the notes afterwards if you like.
+3. `release.yml` checks that the tag equals `v` + `VERSION` and is on `main`, runs the tests on Windows
+   (`test`) and on macOS (`test-mac`), builds with `KANZEN_RELEASE=1` on both (`build`, `build-mac`), and
+   creates the GitHub Release with `Kanzen-Setup-1.1.0.exe`, `Kanzen-1.1.0-mac.dmg`, `SHA256SUMS` (both
+   files) and auto-generated notes. A failure in any of these jobs stops it before anything is published.
+   Edit the notes afterwards if you like. The nightly does the same with `Kanzen-nightly-<yyyymmdd>-<sha7>-mac.dmg`.
 4. If it fails: fix on `main` through a PR, delete the tag (`git push origin :refs/tags/v1.1.0` and
    `git tag -d v1.1.0`), and tag again. It never overwrites an existing release.
 
@@ -89,7 +91,10 @@ The AI review uses `CLAUDE_CODE_OAUTH_TOKEN`, a one-year token from your Claude 
 Releases carry a `SHA256SUMS` file but are **not signed**. Their integrity rests on GitHub: keep 2FA on
 your account, create no personal access tokens with write access to the repository, and leave the
 release workflows' `publish` jobs as the only thing that writes releases (they hold the only
-`contents: write` token, and run nothing but `gh` and `sha256sum`). Signing the installer later
+`contents: write` token, and run nothing but `gh` and `sha256sum`). The Mac jobs, like the Windows ones,
+have a read-only token and no secrets. The Mac app is signed ad hoc (`codesign --sign -`), not with an
+Apple developer certificate, so Gatekeeper asks once; a Mac copy never updates itself, it only says when a
+new release is out and opens the Releases page. Signing the installer later
 (minisign signatures next to SHA256SUMS, or an Authenticode code-signing certificate, which also quiets
 SmartScreen) is a possible next step.
 
