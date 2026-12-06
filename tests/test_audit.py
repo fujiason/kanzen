@@ -3237,3 +3237,33 @@ def test_the_mac_window_leaves_dropping_files_to_the_add_buttons(monkeypatch):
     js = (ROOT / "kanzen" / "static" / "app.js").read_text(encoding="utf-8")
     drop = js[js.index('dz.addEventListener("drop"'):js.index('window.addEventListener("dragover"')]
     assert 'CFG.platform === "Darwin"' in drop and "use Add files or Add folder" in drop
+
+
+def test_https_on_a_mac_trusts_the_macs_own_certificates_and_windows_is_left_as_it_was(monkeypatch):
+    import ssl
+    import subprocess
+    import urllib.request
+    monkeypatch.setattr(net.paths, "SYSTEM", "Windows")
+    assert net._tls_handlers() == []                                         # Windows' Python reads its own store
+    monkeypatch.setattr(net.paths, "SYSTEM", "Darwin")
+    ctx = ssl.create_default_context()
+    monkeypatch.setattr(net, "mac_tls_context", lambda: ctx)
+    (h,) = net._tls_handlers()
+    assert isinstance(h, urllib.request.HTTPSHandler) and h._context is ctx
+    for name in ("_tls", "_handlers", "_opener"):                            # put back after the test
+        monkeypatch.setattr(net, name, getattr(net, name))
+    net._tls = [h]
+    net.configure("http://127.0.0.1:8080")                                   # a proxy keeps the Mac's certificates
+    assert net._handlers[0] is h and isinstance(net._handlers[1], urllib.request.ProxyHandler)
+    assert h in net._opener.handlers
+    monkeypatch.undo()                                                       # the real mac_tls_context again
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 1, "", "no keychain"))
+    assert net.mac_tls_context() is None                                     # nothing readable: Python's default stays
+
+
+@pytest.mark.skipif(paths.SYSTEM != "Darwin", reason="reads this Mac's keychains")
+def test_the_mac_context_holds_the_system_roots_and_still_checks_names():
+    import ssl
+    ctx = net.mac_tls_context()
+    assert ctx.cert_store_stats()["x509_ca"] > 50
+    assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
