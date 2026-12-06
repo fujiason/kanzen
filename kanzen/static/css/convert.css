@@ -1,0 +1,26 @@
+/* Convert files. */
+.dropzone{border:1.5px dashed var(--btn-line);border-radius:var(--r-l);padding:var(--s6) var(--s4);text-align:center;margin-bottom:var(--s4);
+  background:var(--pico-card-background-color);transition:border-color var(--ease),background-color var(--ease)}
+.dropzone.over{border-color:var(--accent);background:var(--accent-soft)}
+.dz-ico{width:28px;height:28px;color:var(--pico-muted-color);margin-bottom:var(--s2)}
+.dz-big{font-size:var(--fs-16);font-weight:600;margin-bottom:var(--s4)}
+.in-list{list-style:none;padding:0;margin:0 0 var(--s5);border:1px solid var(--line);border-radius:var(--r-m);background:var(--pico-card-background-color)}
+.in-list:empty{display:none}
+.in-list li{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding:var(--s2) var(--s2) var(--s2) var(--s3);margin:0;border-bottom:1px solid var(--line)}
+.in-list li:last-child{border-bottom:none}
+.pick-group{margin-bottom:0}
+.pick-group input{margin:0}.pick-group button{flex:none}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s3) var(--s4);align-items:start;margin-bottom:var(--s4)}
+.form-grid.three{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.form-grid:last-child{margin-bottom:0}
+.form-grid label{margin:0}
+.cv-summary{font-size:var(--fs-14)}
+.cv-summary .label{display:block;margin-bottom:var(--s1)}
+.cv-summary #cvSummary{display:flex;align-items:center;min-height:42px;margin-top:var(--s1);padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r-m);background:var(--pico-card-background-color)}
+.cv-summary a{display:inline-block;margin-top:var(--s1)}
+#cvStart{min-width:9rem}
+.switch-row{align-self:end;padding-bottom:.55rem}
+.meta-tool{margin-top:var(--s6)}
+.meta-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--s3) var(--s3);margin-bottom:var(--s4)}
+.meta-form label{font-size:var(--fs-13);margin:0}.meta-form .wide{grid-column:1/-1}
+.meta-form input,.meta-form select,.meta-form textarea{font-size:var(--fs-14)}

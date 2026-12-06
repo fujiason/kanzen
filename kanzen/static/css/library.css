@@ -1,0 +1,48 @@
+/* Library: cover cards and the list view. */
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--s4)}
+.lcard{background:var(--pico-card-background-color);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;cursor:pointer;
+  transition:border-color var(--ease);display:flex;flex-direction:column}
+.lcard:hover{border-color:var(--btn-line)}
+.lcard:hover .lc-title{color:var(--pico-primary)}
+.jskip{color:var(--pico-muted-color)}
+.lc-img{position:relative;aspect-ratio:2/3;background:var(--img);flex:none}
+.lc-img img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.noimg{display:grid;place-items:center;height:100%;font-size:var(--fs-42);font-weight:700;color:var(--pico-muted-color)}
+.lc-new{position:absolute;top:8px;right:8px;background:var(--accent-fill);color:var(--white);font-size:var(--fs-11);font-weight:700;padding:1px 8px;border-radius:999px;box-shadow:0 1px 4px var(--black-a55)}
+.lc-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--black-a66)}
+.lc-bar i{display:block;height:100%;background:var(--accent)}
+.lc-body{padding:var(--s3) var(--s3) var(--s3);display:flex;flex-direction:column;flex:1;min-width:0}
+.lc-title{font-weight:600;font-size:var(--fs-14);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color var(--ease)}
+.lc-meta{font-size:var(--fs-12);color:var(--pico-muted-color);margin-top:.15rem}
+.lc-author{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-chips{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s2)}
+.lchip{font-size:var(--fs-11);line-height:1.7;padding:0 .5rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:var(--r-s);background:var(--soft);color:var(--pico-muted-color)}
+.lchip[title]:not([title=""]){cursor:help}
+.lchip.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.lchip.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.lchip.new{color:var(--white);background:var(--accent-fill)}
+.lc-read{display:block;width:100%;margin-top:auto;font-size:var(--fs-12-5);padding:0 .5rem;height:var(--h-sm);line-height:calc(var(--h-sm) - 2px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Continue is the card's own action: a tinted button, so a grid of them doesn't read as a wall of primaries */
+.small-btn:not(.outline)[data-readf]{--pico-background-color:var(--accent-soft);--pico-border-color:transparent;--pico-color:var(--accent-text)}
+.small-btn:not(.outline)[data-readf]:is(:hover,:focus){--pico-background-color:var(--accent-fill);--pico-border-color:transparent;--pico-color:var(--white)}
+.lc-chips+.lc-read,.lc-meta+.lc-read{margin-top:auto}
+.lc-body>.lc-read{margin-top:var(--s2)}
+.lc-spacer{flex:1}
+.lib-path{margin-top:var(--s5)}
+
+/* list view */
+.lib-list{display:block}
+.lib-table{width:100%;border-collapse:collapse;font-size:var(--fs-14)}
+.lib-table th{font-size:var(--fs-12);font-weight:500;color:var(--pico-muted-color);text-align:left;padding:var(--s2) var(--s3);border-bottom:1px solid var(--line);white-space:nowrap;background:none}
+.lib-table td{padding:var(--s2) var(--s3);border-bottom:1px solid var(--line);vertical-align:middle;background:none}
+.lib-table tr.lrow{cursor:pointer}
+.lib-table tr.lrow:hover td{background:var(--hover)}
+.lib-table .lt-cover{width:44px;padding-right:0}
+.lib-table .lt-cover img,.lib-table .lt-cover .noimg{width:36px;height:54px;object-fit:cover;object-position:top;border-radius:4px;background:var(--img);display:block;font-size:var(--fs-16)}
+.lib-table .lt-title{font-weight:600;min-width:160px}
+.lib-table .lt-title small{display:block;font-weight:400;color:var(--pico-muted-color)}
+.lib-table .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lib-table .lt-act{text-align:right;white-space:nowrap}
+.lib-table .lc-chips{margin:0}
+
+.lib-table .nw{white-space:nowrap}

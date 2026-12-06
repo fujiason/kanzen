@@ -1,0 +1,39 @@
+/* Narrow windows: the Activity column slides over, the rail shrinks to icons, the series header stacks.
+   Last, so it overrides the screens above. */
+@media (max-width:1240px){
+  .shell{grid-template-columns:var(--rail-w) minmax(0,1fr)}
+  .activity{position:fixed;right:0;top:0;bottom:0;width:var(--activity-w);max-width:92vw;z-index:20;transform:translateX(100%);transition:transform .2s;visibility:hidden}
+  .activity.open{transform:none;visibility:visible;box-shadow:var(--shadow)}
+  .activity-toggle{display:flex}
+  .close-btn{display:inline-grid}
+}
+@media (max-width:1040px){
+  :root{--rail-w:60px}
+  .rail{padding:var(--s3) var(--s2);align-items:center}
+  .brand{padding:0;margin-bottom:var(--s4)}
+  .brand-text,.navlist a>span:not(.badge),.adv-switch span,.activity-toggle>span:not(.badge){display:none}
+  .pill{font-size:0;line-height:0;padding:0;width:34px;height:34px;justify-content:center;border-radius:50%}       /* the words go, the dot stays */
+  .pill::before,.pill.ok::before{content:"";display:block;width:9px;height:9px;border-radius:50%;margin:0;background:var(--pico-muted-color)}
+  .pill.ok::before{background:var(--ok)}.pill.bad::before{background:var(--bad)}
+  .rail .navlist a{justify-content:center;padding:.6rem;position:relative}
+  .navlist{width:100%}
+  .navlist .badge,.activity-toggle .badge{position:absolute;top:2px;right:2px;margin:0}
+  .activity-toggle{position:relative;padding:0;width:40px;justify-content:center}
+  .adv-switch{padding:0 4px;justify-content:center}
+  .rail-foot{align-items:center;width:100%}
+  .content{padding:var(--s4) var(--s4) 3rem}
+  .runbar{top:calc(var(--s3) - var(--s4))}
+  .series-head{gap:var(--s5)}
+  .series-head img{width:150px}
+}
+@media (max-width:720px){
+  .series-head{flex-direction:column;gap:var(--s3)}
+  .series-head img{width:110px}
+  .searchbar{flex-wrap:wrap}
+  .searchbar select{width:100%}
+  .start-btn{margin-left:0;width:100%}
+  .toolbar .seg{margin-left:0}
+  .rd-titles{display:none}
+  .rd-wide span{display:none}
+  .lib-table .lt-hide{display:none}
+}

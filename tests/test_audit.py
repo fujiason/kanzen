@@ -13,6 +13,8 @@ import pytest
 
 from kanzen import kcc, library, net, paths, server, sources, volumes
 from test_server import call, page, status_of, wait_job
+import page_files
+from page_files import app_css, app_js
 
 
 def chapter_folder(d, pages=2):
@@ -80,7 +82,7 @@ def test_the_page_only_runs_its_own_script_files(app):
     # so the page itself must not depend on anything the policy forbids
     assert not re.search(r"<script(?![^>]*\bsrc=)", html) and not re.search(r"\son[a-z]+\s*=", html)
     assert not re.search(r"""(src|href)=["'](https?:)?//""", html)
-    for name in ("app.js", "reader.js", "core.js"):
+    for name in page_files.scripts():
         js = (paths.STATIC / name).read_text(encoding="utf-8")
         assert not re.search(r"\beval\(|new Function\(|\son[a-z]+=\\?[\"'$]", js), name
 
@@ -807,8 +809,9 @@ def test_the_page_scripts_parse_together(tmp_path):
     if not node:
         pytest.skip("node isn't installed")
     static = Path(server.__file__).parent / "static"
-    names = re.findall(r'<script src="([\w.]+)"></script>', (static / "index.html").read_text(encoding="utf-8"))
-    assert names == ["theme.js", "core.js", "reader.js", "app.js"]      # theme.js first: it runs before anything is drawn
+    names = page_files.scripts()
+    assert names[:3] == ["js/theme.js", "js/core.js", "js/reader.js"]   # theme.js first: it runs before anything is drawn
+    assert names[-1] == "js/start.js" and len(names) == len(set(names))  # start.js last: it calls into every screen
     joined = tmp_path / "page.js"
     joined.write_text("\n".join((static / n).read_text(encoding="utf-8") for n in names), encoding="utf-8")
     r = subprocess.run([node, "--check", str(joined)], capture_output=True, text=True)
@@ -971,7 +974,7 @@ def test_the_page_server_only_hands_out_its_own_files(app):
         c.close()
         assert r.status == 404 and b"def " not in body and b"[fonts]" not in body, path
     c = http.client.HTTPConnection(host, timeout=10)
-    c.request("GET", "/core.js", headers={server.TOKEN_HEADER: server.TOKEN})
+    c.request("GET", "/js/core.js", headers={server.TOKEN_HEADER: server.TOKEN})
     assert c.getresponse().status == 200
     c.close()
 
@@ -1388,7 +1391,7 @@ def test_a_mac_copy_is_told_about_a_new_release_and_downloads_nothing(github, tm
 
 
 def test_on_a_mac_the_update_bar_opens_the_release_page_instead_of_installing():
-    js = (ROOT / "kanzen" / "static" / "app.js").read_text(encoding="utf-8")
+    js = app_js()
     assert 'a.notify_only ? "Download" : "Restart and update"' in js
     assert "if (UPD?.available?.notify_only) return openUrl(UPD.available.page);" in js
 
@@ -1508,8 +1511,8 @@ def test_a_series_without_a_cover_of_its_own_is_not_an_error(app):
 def test_the_page_says_what_it_does_for_people_who_cannot_see_it():
     from pathlib import Path
     static = Path(server.__file__).parent / "static"
-    js, html = (static / "app.js").read_text("utf-8"), (static / "index.html").read_text("utf-8")
-    reader = (static / "reader.js").read_text("utf-8")
+    js, html = app_js(), (static / "index.html").read_text("utf-8")
+    reader = (static / "js" / "reader.js").read_text("utf-8")
     card = js[js.index('class="lcard"'):].split(">", 1)[0]
     assert 'role="button"' not in card and 'tabindex="0"' in card and "aria-label" in card   # it holds a real button
     pick = js[js.index('class="vc-pick"'):].split("</button>", 1)[0]
@@ -1944,11 +1947,11 @@ def test_the_theme_is_set_before_the_page_is_drawn(app):
     with urllib.request.urlopen(url, timeout=10) as r:
         html = r.read().decode("utf-8")
     head = html[:html.index("</head>")]
-    assert '<script src="theme.js"></script>' in head                           # in the head, and not deferred
-    with urllib.request.urlopen(url + "theme.js", timeout=10) as r:
+    assert '<script src="js/theme.js"></script>' in head                        # in the head, and not deferred
+    with urllib.request.urlopen(url + "js/theme.js", timeout=10) as r:
         js = r.read().decode("utf-8")
     assert "kanzen-theme" in js and "prefers-color-scheme" in js
-    app_js = (Path(server.__file__).parent / "static" / "app.js").read_text("utf-8")
+    app_js = page_files.app_js()
     assert 'store.set("theme", t)' in app_js
 
 
@@ -1969,15 +1972,15 @@ def test_searching_every_site_can_leave_out_the_one_that_just_failed(monkeypatch
 
 def test_the_page_round_3_wording_and_roles():
     static = Path(server.__file__).parent / "static"
-    js, html = (static / "app.js").read_text("utf-8"), (static / "index.html").read_text("utf-8")
-    reader, css = (static / "reader.js").read_text("utf-8"), (static / "app.css").read_text("utf-8")
+    js, html = app_js(), (static / "index.html").read_text("utf-8")
+    reader, css = (static / "js" / "reader.js").read_text("utf-8"), app_css()
     assert "const openActivity = () => {};" in js                                # work never opens the drawer by itself
     assert js.index('$("#setupDlg").showModal();') < js.index("setupStep(0);              //")   # focus lands in the folder box
     assert 'id="setupLib" autocomplete="off" aria-label="Manga folder"' in html
     assert 'aria-expanded="false"' in html[html.index('id="rdList"'):html.index('id="rdList"') + 200]
     assert '$("#rdHelpClose").focus()' in reader and '"On this computer, ready to convert"' in js
     assert '"Skip setup" : "Close"' in js and "not covered by the volume list" in js
-    assert ".rd-ch.cur .nm,.rd-ch.cur .st{color:#c8c8c8}" in css and "--pico-primary-hover-background:#2f5fd0" in css
+    assert ".rd-ch.cur .nm,.rd-ch.cur .st{color:var(--gray-c8)}" in css and "--gray-c8:#c8c8c8" in css and "--pico-primary-hover-background:#2f5fd0" in css
     assert ".pill:hover{background:var(--soft2);color:var(--text)}" in css
 
 
@@ -2019,7 +2022,7 @@ def test_tool_folders_exist_and_are_never_at_the_top_of_the_drive(tmp_path, monk
 def test_the_served_page_does_not_hold_the_token(app):
     import urllib.request
     url, lib = app
-    for path in ("", "index.html", "core.js", "app.js", "reader.js", "theme.js"):
+    for path in ["", "index.html"] + page_files.scripts() + page_files.styles():
         try:
             body = urllib.request.urlopen(url + path).read().decode("utf-8")
         except urllib.error.HTTPError:
@@ -2033,7 +2036,7 @@ def test_the_served_page_does_not_hold_the_token(app):
     # a second launch finds the running copy's token in this user's settings folder
     assert server.page_url(url, ours=False) == mine
     assert server.page_url("http://127.0.0.1:9/", ours=False) == "http://127.0.0.1:9/"    # no such copy: no token made up
-    core = (Path(server.__file__).parent / "static" / "core.js").read_text("utf-8")
+    core = (Path(server.__file__).parent / "static" / "js" / "core.js").read_text("utf-8")
     assert 'history.replaceState(null, "", location.pathname + location.search)' in core
     assert 'sessionStorage.getItem("kanzen-token")' in core and "location.reload" not in core
 
@@ -2320,8 +2323,8 @@ def test_a_name_is_swapped_only_when_the_family_name_is_known():
 # ---------------------------------------------------------------- D5, U1 to U8: the page
 def test_the_page_round_4_wording_and_wiring():
     static = Path(server.__file__).parent / "static"
-    js, html = (static / "app.js").read_text("utf-8"), (static / "index.html").read_text("utf-8")
-    reader, css = (static / "reader.js").read_text("utf-8"), (static / "app.css").read_text("utf-8")
+    js, html = app_js(), (static / "index.html").read_text("utf-8")
+    reader, css = (static / "js" / "reader.js").read_text("utf-8"), app_css()
     # D5: a made-up volume size is never used unseen
     assert 'id="fixedNote"' in html and "Volume info wasn't found; chapters will be grouped ${fixedPer()} per volume." in js
     assert "if (S.offline && !S.id) findVolumeList();" in js and "S.fixed_guess = !chosen && /^Fixed/.test(r.source);" in js
@@ -2348,7 +2351,7 @@ def test_the_page_round_4_wording_and_wiring():
 
 
 def test_light_theme_status_colours_have_enough_contrast():
-    css = (Path(server.__file__).parent / "static" / "app.css").read_text("utf-8")
+    css = app_css()
 
     def lum(h):
         v = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
@@ -2383,7 +2386,7 @@ def test_a_local_series_is_looked_up_by_title_for_its_volume_list(app, monkeypat
     assert len(asked) == 1 and r["source"].startswith("Fixed 5") and r["md_id"] is None
     r = call(url, "mapping", {**body, "lookup": True, "source": "fixed"})        # N per volume was chosen: no lookup
     assert len(asked) == 1 and r["source"].startswith("Fixed 5")
-    js = (Path(server.__file__).parent / "static" / "app.js").read_text("utf-8")
+    js = app_js()
     assert 'source: "auto", per_volume: fixedPer(), lookup: true}' in js
 
 
@@ -2589,8 +2592,8 @@ def test_the_reader_lists_local_prologues_first_and_in_number_order(tmp_path):
 # ---------------------------------------------------------------- S3, S4 and the smaller round 5 items
 def test_the_page_round_5_wording_and_wiring():
     static = Path(server.__file__).parent / "static"
-    js, html = (static / "app.js").read_text("utf-8"), (static / "index.html").read_text("utf-8")
-    css, core = (static / "app.css").read_text("utf-8"), (static / "core.js").read_text("utf-8")
+    js, html = app_js(), (static / "index.html").read_text("utf-8")
+    css, core = app_css(), (static / "js" / "core.js").read_text("utf-8")
     # S3: Replace existing books is an Advanced-view switch; outside that view it is off, and cleared on leaving it
     assert 'const replaceOn = () => !!CFG?.advanced && $("#overwrite").checked;' in js
     assert 'if (!CFG?.advanced) $("#overwrite").checked = false;' in js
@@ -2705,7 +2708,7 @@ def test_two_page_folders_for_one_volume_are_left_out_and_said_so(site, names):
     assert j.status == "done", "\n".join(j.lines)
     assert library.list_books(sdir) == ["Two v02.cbz"] and tree(sdir) == before  # no book that calls half of volume 1 whole
     static = Path(server.__file__).parent / "static"
-    js, html = (static / "app.js").read_text("utf-8"), (static / "index.html").read_text("utf-8")
+    js, html = app_js(), (static / "index.html").read_text("utf-8")
     assert 'id="asideNote"' in html and "const aside = planData.set_aside || [];" in js
     assert "is read as one whole volume" in js and "rename them without" in js
 
@@ -2894,7 +2897,7 @@ def test_a_volume_folder_of_pages_is_counted_as_a_volume_on_the_page(site):
     assert [(c["name"], c.get("flat", False)) for c in library.merged_chapters(library.load_series_state(sdir), sdir)] == [
         ("Volume 01", True), ("Volume 02", False), ("Chapter 9", False), ("Chapter 30", False)]   # the saved name stays, unmarked
     static = Path(server.__file__).parent / "static"
-    js, css, reader = ((static / n).read_text("utf-8") for n in ("app.js", "app.css", "reader.js"))
+    js, css, reader = app_js(), app_css(), (static / "js" / "reader.js").read_text("utf-8")
     assert "function countChip() {" in js
     assert 'whole ? plural(whole, "volume") : ""' in js
     # Page + Fit width: as wide as the reading area, whose scrollbar room is always kept
@@ -3007,7 +3010,7 @@ def test_left_out_folders_are_not_counted_as_volumes_or_shown_on_the_card(site, 
     status = server.series_status(settings, row)                                 # and the card counts what the page counts
     assert status["not_converted"] == [2] and status["missing"] == [1]           # volume 1 is not "to convert": nothing of it is in a book
     assert sum(1 for v in p["volumes"] if v["chapters"] or v["cbz_exists"]) == 2  # volume 2 and the trailing "Chapter 50"
-    js = (Path(server.__file__).parent / "static" / "app.js").read_text("utf-8")
+    js = app_js()
     # the chip counts by the plan: a folder of pages it left out is not a volume
     assert "aside = new Set(planData?.set_aside || []);" in js and "S.chapters.filter(c => c.flat && !aside.has(c.name)).length" in js
     assert 'if ($("#countChip")) $("#countChip").textContent = countChip();' in js and 'id="countChip">${countChip()}' in js
@@ -3152,7 +3155,7 @@ def test_names_with_characters_that_are_not_text_do_not_break_a_job(site):
 
 def test_the_page_round_8_wording_and_wiring():
     static = Path(server.__file__).parent / "static"
-    js, css = (static / "app.js").read_text("utf-8"), (static / "app.css").read_text("utf-8")
+    js, css = app_js(), app_css()
     # the series page counts the volumes the Library card counts: not an empty one whose folders were left out
     assert "const counted = vols.filter(v => v.chapters.length || v.cbz_exists).length;" in js
     assert "`${Math.min(done, counted)} of ${counted} made into books`" in js and "of ${vols.length} made into books" not in js
@@ -3260,7 +3263,7 @@ def test_round_9_bookmarks_and_cbz_details_are_clean(tmp_path):
 
 def test_slow_buttons_show_a_busy_state_and_cannot_be_clicked_twice():
     static = Path(server.__file__).parent / "static"
-    js, css = (static / "app.js").read_text("utf-8"), (static / "app.css").read_text("utf-8")
+    js, css = app_js(), app_css()
     helper = js[js.index("async function whileBusy"):js.index('$("#libRefresh").onclick')]
     assert 'getAttribute("aria-busy") === "true") return' in helper     # a second click does nothing
     assert "finally" in helper and "disabled = false" in helper         # back to normal on success and on error
@@ -3308,7 +3311,7 @@ def test_the_mac_window_leaves_dropping_files_to_the_add_buttons(monkeypatch):
     from kanzen import desktop
     monkeypatch.setattr(desktop.paths, "SYSTEM", "Darwin")
     assert desktop.Desktop().bind_drop() is None             # no window at all: anything that touched one would fail
-    js = (ROOT / "kanzen" / "static" / "app.js").read_text(encoding="utf-8")
+    js = app_js()
     drop = js[js.index('dz.addEventListener("drop"'):js.index('window.addEventListener("dragover"')]
     assert 'CFG.platform === "Darwin"' in drop and "use Add files or Add folder" in drop
 

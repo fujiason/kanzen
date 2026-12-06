@@ -1,5 +1,5 @@
 "use strict";
-/* Helpers shared by the app (app.js) and the reader (reader.js). */
+/* Helpers shared by every screen (js/*.js) and the reader (js/reader.js). */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
