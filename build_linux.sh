@@ -4,7 +4,8 @@
 #   <dist>/Kanzen-<version>-linux-<arch>.tar.gz  the same folder, packed to hand to other people
 # The window uses WebKitGTK through PyGObject. The build needs these system packages first
 # (Debian/Ubuntu names; Fedora's are in the README):
-#   python3.13 python3.13-venv python3.13-dev libgirepository-2.0-dev libcairo2-dev pkg-config gir1.2-webkit2-4.1
+#   python3.13 python3.13-venv python3.13-dev build-essential libgirepository-2.0-dev libcairo2-dev pkg-config
+#   gir1.2-webkit2-4.1 gir1.2-girepository-3.0
 # Optional, for converting .cbr and .cb7 files: libarchive-tools (bsdtar).
 # A build runs on Linux versions with the same or a newer glibc than the one it was built on, so build on the
 # oldest one you want it to run on.

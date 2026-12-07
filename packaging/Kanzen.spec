@@ -30,7 +30,7 @@ a = Analysis(
         (os.path.join(ROOT, "LICENSES"), "LICENSES"),             # full GPL-3.0 and AGPL-3.0 texts
     ],
     hiddenimports=kcc_modules + collect_submodules("kanzen") + ["natsort", "slugify", "distro", "psutil"]
-    + (["_cffi_backend"] if MAC else []),     # mozjpeg-lossless-optimization needs it; PyInstaller misses it on macOS
+    + (["_cffi_backend"] if MAC or LINUX else []),   # mozjpeg-lossless-optimization needs it; PyInstaller misses it there
     excludes=["PySide6", "PyQt5", "PyQt6", "tkinter", "raven", "kindlecomicconverter.KCC_gui",
               "kindlecomicconverter.KCC_ui", "kindlecomicconverter.KCC_ui_editor", "kindlecomicconverter.KCC_rc"],
     noarchive=False,

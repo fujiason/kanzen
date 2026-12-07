@@ -210,7 +210,7 @@ browser instead. To convert `.cbr` and `.cb7` files, also install bsdtar.
 | | Debian, Ubuntu | Fedora |
 |---|---|---|
 | Python | `python3.13 python3.13-venv python3.13-dev` | `python3.13 python3.13-devel` |
-| Window | `libgirepository-2.0-dev libcairo2-dev pkg-config gir1.2-webkit2-4.1` | `gobject-introspection-devel cairo-gobject-devel pkgconf webkit2gtk4.1` |
+| Window | `build-essential libgirepository-2.0-dev libcairo2-dev pkg-config gir1.2-webkit2-4.1 gir1.2-girepository-3.0` | `gcc gobject-introspection-devel cairo-gobject-devel pkgconf webkit2gtk4.1` |
 | `.cbr` and `.cb7` | `libarchive-tools` | `bsdtar` |
 
 To run from source:

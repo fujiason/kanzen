@@ -3368,6 +3368,7 @@ def test_the_linux_build_uses_a_throwaway_settings_folder_and_packs_the_app_by_v
     assert sh.index("gi.require_version") < sh.index("PyInstaller")      # no GTK: stop before building
     spec = (ROOT / "packaging" / "Kanzen.spec").read_text(encoding="utf-8")
     assert 'icon=None if LINUX' in spec and 'target_arch="arm64" if MAC else None' in spec
+    assert '["_cffi_backend"] if MAC or LINUX' in spec          # without it the built app can't load the converter
 
 
 def test_linux_settings_live_in_the_xdg_config_folder(monkeypatch, tmp_path):
