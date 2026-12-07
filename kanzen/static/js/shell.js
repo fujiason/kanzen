@@ -39,7 +39,6 @@ function applyRail(min) {
   document.body.classList.toggle("rail-min", min);
   const b = $("#railToggle"), label = min ? "Expand sidebar" : "Collapse sidebar";
   b.title = label; b.setAttribute("aria-label", label); b.setAttribute("aria-expanded", String(!min));
-  b.querySelector("span").textContent = label;
 }
 applyRail(store.get("rail-min", false) === true);
 $("#railToggle").onclick = () => { const min = !document.body.classList.contains("rail-min"); store.set("rail-min", min); applyRail(min); };

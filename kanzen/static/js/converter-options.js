@@ -53,10 +53,10 @@ $("#kccReset").onclick = async () => {
   try { await saveSettings({kcc_opts: {...off, ...KSCHEMA.defaults}}); toast("Converter options reset."); } catch (err) { oops(err); }
   renderKcc(); renderConvertSummary(); replan();
 };
-function renderKccPill() {
-  const st = CFG?.kcc_status || {};
-  $("#kccPill").textContent = st.ok ? "Converter ready" : "Converter problem";
-  $("#kccPill").className = "pill " + (st.ok ? "ok" : "bad");
-  $("#kccPill").setAttribute("aria-label", $("#kccPill").textContent);
-  $("#kccPill").title = st.ok ? `Kindle Comic Converter ${st.version || ""}`.trim() : (st.detail || "");
+function renderKccPill() {        // only shown when books can't be made: a working converter needs no badge
+  const st = CFG?.kcc_status || {}, pill = $("#kccPill");
+  pill.textContent = "Can't make books";
+  pill.className = "pill bad" + (st.ok ? " hidden" : "");
+  pill.setAttribute("aria-label", "Can't make books: open Settings");
+  pill.title = st.detail || "The book converter didn't start. Open Settings for details.";
 }
