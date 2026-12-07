@@ -34,6 +34,16 @@ function advancedChanged() {
 }
 $("#advToggle").onchange = () => saveSettings({advanced: $("#advToggle").checked}).then(advancedChanged).catch(oops);
 
+/* ---------------- sidebar: full, or icons only (chosen here; narrow windows switch by themselves) ---------------- */
+function applyRail(min) {
+  document.body.classList.toggle("rail-min", min);
+  const b = $("#railToggle"), label = min ? "Expand sidebar" : "Collapse sidebar";
+  b.title = label; b.setAttribute("aria-label", label); b.setAttribute("aria-expanded", String(!min));
+  b.querySelector("span").textContent = label;
+}
+applyRail(store.get("rail-min", false) === true);
+$("#railToggle").onclick = () => { const min = !document.body.classList.contains("rail-min"); store.set("rail-min", min); applyRail(min); };
+
 /* ---------------- desktop helpers (native pickers; a text box in a browser tab) ---------------- */
 async function pickPaths(kind = "folder", multiple = false, types = null, title = "") {
   const r = await api("dialog", {kind, multiple, types});
