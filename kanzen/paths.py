@@ -119,7 +119,8 @@ def extend_path():
 
 
 def open_path(p, reveal=False):
-    """Open a file/folder with the system (Explorer / Finder), or show it selected."""
+    """Open a file/folder with the system (Explorer / Finder / the Linux desktop's file manager), or show it
+    selected (on Linux: its folder is opened, since there's no common way to select a file)."""
     import subprocess
     p = str(p)
     if SYSTEM == "Windows":
@@ -135,7 +136,8 @@ def open_path(p, reveal=False):
 
 
 def notify(msg, title=APP_NAME):
-    """A plain message box (used before the window exists)."""
+    """A plain message box (used before the window exists). On Linux, zenity or kdialog shows it when one is
+    installed (most desktops have one); otherwise the message only goes to the terminal."""
     print(msg)
     try:
         if SYSTEM == "Windows":
@@ -145,6 +147,13 @@ def notify(msg, title=APP_NAME):
             import subprocess
             subprocess.run(["osascript", "-e", f'display dialog {json_str(msg)} with title {json_str(title)} '
                                                'buttons {"OK"} default button 1'], check=False)
+        else:
+            import shutil
+            import subprocess
+            if shutil.which("zenity"):
+                subprocess.run(["zenity", "--info", "--title", title, "--text", msg, "--no-markup"], check=False)
+            elif shutil.which("kdialog"):
+                subprocess.run(["kdialog", "--title", title, "--msgbox", msg], check=False)
     except Exception:
         pass
 

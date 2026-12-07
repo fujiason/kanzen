@@ -3307,13 +3307,14 @@ def test_the_mac_build_stops_when_a_library_needs_a_newer_macos_than_the_app_pro
         assert got_floor == floor and bool(found) == bad and all("MacOS/Kanzen" in f for f in found), found
 
 
-def test_the_mac_window_leaves_dropping_files_to_the_add_buttons(monkeypatch):
+@pytest.mark.parametrize("system", ["Darwin", "Linux"])
+def test_the_mac_and_linux_windows_leave_dropping_files_to_the_add_buttons(monkeypatch, system):
     from kanzen import desktop
-    monkeypatch.setattr(desktop.paths, "SYSTEM", "Darwin")
+    monkeypatch.setattr(desktop.paths, "SYSTEM", system)
     assert desktop.Desktop().bind_drop() is None             # no window at all: anything that touched one would fail
     js = app_js()
     drop = js[js.index('dz.addEventListener("drop"'):js.index('window.addEventListener("dragover"')]
-    assert 'CFG.platform === "Darwin"' in drop and "use Add files or Add folder" in drop
+    assert 'CFG.platform !== "Windows"' in drop and "Use Add files or Add folder" in drop
 
 
 def test_https_on_a_mac_trusts_the_macs_own_certificates_and_windows_is_left_as_it_was(monkeypatch):
@@ -3355,3 +3356,61 @@ def test_sidebar_toggle_is_wired_up_without_inline_script():
     assert 'id="railToggle"' in html and 'aria-label="Collapse sidebar"' in html and 'aria-expanded="true"' in html
     assert 'store.set("rail-min"' in js and 'store.get("rail-min"' in js
     assert "body.rail-min .navlist a>span:not(.badge)" in css
+
+
+# ================================================================ Linux
+def test_the_linux_build_uses_a_throwaway_settings_folder_and_packs_the_app_by_version():
+    sh = (ROOT / "build_linux.sh").read_text(encoding="utf-8")
+    assert sh.startswith("#!/bin/bash") and "set -euo pipefail" in sh
+    assert "-c requirements-lock.txt" in sh and "stamp_build.py" in sh and "packaging/Kanzen.spec" in sh
+    assert 'KANZEN_DATA="$THROWAWAY"' in sh and 'trap \'rm -rf "$THROWAWAY"\' EXIT' in sh
+    assert "Kanzen-$VER-linux-$ARCH.tar.gz" in sh and "|| true" not in sh
+    assert sh.index("gi.require_version") < sh.index("PyInstaller")      # no GTK: stop before building
+    spec = (ROOT / "packaging" / "Kanzen.spec").read_text(encoding="utf-8")
+    assert 'icon=None if LINUX' in spec and 'target_arch="arm64" if MAC else None' in spec
+
+
+def test_linux_settings_live_in_the_xdg_config_folder(monkeypatch, tmp_path):
+    monkeypatch.setattr(paths, "SYSTEM", "Linux")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
+    assert paths._data_dir() == tmp_path / "cfg" / "kanzen"
+    monkeypatch.delenv("XDG_CONFIG_HOME")
+    assert paths._data_dir() == Path.home() / ".config" / "kanzen"
+
+
+def test_a_message_box_on_linux_uses_zenity_or_kdialog_and_never_reads_markup(monkeypatch):
+    import shutil
+    import subprocess
+    ran = []
+    monkeypatch.setattr(paths, "SYSTEM", "Linux")
+    monkeypatch.setattr(subprocess, "run", lambda args, **kw: ran.append(args))
+    monkeypatch.setattr(shutil, "which", lambda name: "/usr/bin/zenity" if name == "zenity" else None)
+    paths.notify("Kanzen couldn't start: <b>port</b> & more")
+    assert ran == [["zenity", "--info", "--title", "Kanzen", "--text", "Kanzen couldn't start: <b>port</b> & more",
+                    "--no-markup"]]
+    ran.clear()
+    monkeypatch.setattr(shutil, "which", lambda name: "/usr/bin/kdialog" if name == "kdialog" else None)
+    paths.notify("hello")
+    assert ran == [["kdialog", "--title", "Kanzen", "--msgbox", "hello"]]
+    ran.clear()
+    monkeypatch.setattr(shutil, "which", lambda name: None)
+    paths.notify("hello")                                     # neither: only the terminal, and no error
+    assert ran == []
+
+
+def test_only_the_windows_app_installs_updates_itself(monkeypatch):
+    from kanzen import updater
+    for system, own in (("Windows", False), ("Darwin", True), ("Linux", True)):
+        monkeypatch.setattr(updater.paths, "SYSTEM", system)
+        assert updater.notify_only() is own
+
+
+def test_linux_unpacks_rar_and_7z_with_bsdtar_when_it_is_installed(monkeypatch):
+    import shutil
+    monkeypatch.setattr(kcc.paths, "SYSTEM", "Linux")
+    monkeypatch.setattr(shutil, "which", lambda name: "/usr/bin/bsdtar" if name == "bsdtar" else None)
+    assert kcc.system_tar() == "/usr/bin/bsdtar"
+    monkeypatch.setattr(shutil, "which", lambda name: None)
+    assert kcc.system_tar() == "tar"
+    monkeypatch.setattr(kcc.paths, "SYSTEM", "Darwin")
+    assert kcc.system_tar() == "tar"

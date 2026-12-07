@@ -13,6 +13,7 @@ If anything goes wrong the version that was installed stays, opens again, and sa
 
 On a Mac nothing is downloaded or run. A build from GitHub looks for a newer release the same way, and the
 page offers "Download", which opens the release's page in the browser; the person installs it from the .dmg.
+On Linux nothing is downloaded or run either; there are no Linux releases on GitHub yet, so it doesn't look.
 """
 import urllib.parse
 import json
@@ -165,8 +166,9 @@ def current():
 
 
 def notify_only():
-    """A copy that is told about a new version but never downloads or installs one itself: a Mac."""
-    return paths.SYSTEM == "Darwin"
+    """A copy that is told about a new version but never downloads or installs one itself: a Mac or Linux.
+    Only the Windows app installs updates."""
+    return paths.SYSTEM != "Windows"
 
 
 def source_dir(cur=None):
@@ -312,7 +314,7 @@ def check(settings=None, wait=False):
             out["available"] = _release_state(out["channel"], cur, wait)
         return out
     out["kind"] = "local"
-    if notify_only():                           # a Mac build of your own: rebuild it to update it
+    if notify_only():                           # a Mac or Linux build of your own: rebuild it to update it
         return out
     try:
         if not src.is_dir() or src.resolve() == EXE_DIR:

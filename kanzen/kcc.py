@@ -474,11 +474,14 @@ def add_comicinfo(cbz, fields):
 
 def system_tar():
     """Windows' own tar (bsdtar, which reads RAR and 7z). A bare 'tar' can be another one that happens to
-    come first on the PATH, such as the GNU tar that comes with Git, which reads neither."""
+    come first on the PATH, such as the GNU tar that comes with Git, which reads neither. On Linux, bsdtar when
+    it is installed; without it only .cbt and .tar unpack."""
     if paths.SYSTEM == "Windows":
         own = Path(os.environ.get("SystemRoot") or r"C:\Windows") / "System32" / "tar.exe"
         if own.is_file():
             return str(own)
+    elif paths.SYSTEM == "Linux":       # Linux's own tar is GNU tar: bsdtar (libarchive-tools) is a separate package
+        return shutil.which("bsdtar") or "tar"
     return "tar"
 
 
@@ -556,7 +559,7 @@ def prepare_input(path, workdir, log=print):
             for m in z.infolist():
                 if (dest / m.filename).resolve().is_relative_to(root):
                     z.extract(m, dest)
-    else:   # bsdtar (built into Windows 10+ and macOS) reads RAR, 7z and tar
+    else:   # bsdtar (built into Windows 10+ and macOS; a package on Linux) reads RAR, 7z and tar
         _untar(p, dest)
     links = drop_links(dest)
     log(f"unpacked {p.name}" + (f" (left out {links} link{'s' if links != 1 else ''})" if links else ""))
