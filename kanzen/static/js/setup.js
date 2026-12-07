@@ -6,7 +6,8 @@ const NAME_PRESETS = [
   ["{title} v{volume2}{suffix}", "Title and volume"],
   ["{title} - Volume {volume}{suffix}", "Title and the word Volume"],
 ];
-const SETUP = {step: 0, info: null, firstTime: false};
+const SETUP = {step: 0, info: null, firstTime: false, askFirst: false};
+const setupLast = () => SETUP.askFirst ? 3 : 2;
 function setupStep(n) {
   SETUP.step = n;
   $$(".setup-step").forEach(s => s.classList.toggle("hidden", +s.dataset.step !== n));
@@ -15,7 +16,7 @@ function setupStep(n) {
     if (i === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
   });
   $("#setupBack").classList.toggle("hidden", n === 0);
-  $("#setupNext").textContent = n === 2 ? "Finish" : "Next";
+  $("#setupNext").textContent = n === setupLast() ? "Finish" : "Next";
   $("#setupErr").textContent = "";
   $(`.setup-step[data-step="${n}"] :is(input, select)`)?.focus({preventScroll: true});
 }
@@ -44,6 +45,7 @@ function setupFormatNote() {
 }
 async function runSetup(firstTime) {
   SETUP.firstTime = !!firstTime;
+  SETUP.askFirst = false; $("#setupFirstLi").classList.add("hidden"); $("#setupFirst").value = "";
   try { SETUP.info = await api("setup"); } catch (err) { SETUP.info = {found: {}, current: CFG.library, default: CFG.library, hakuneko: ""}; }
   if (firstTime) await saveSettings({onboarded: false}).catch(() => {});      // closed halfway: it comes back next time
   const info = SETUP.info, opts = Object.fromEntries(kccOptions().map(o => [o.dest, o])), v = CFG.kcc_opts || {};
@@ -105,26 +107,38 @@ $("#setupNext").onclick = async () => {
   if (SETUP.step === 0) {
     const lib = $("#setupLib").value.trim().replace(/^"|"$/g, "");
     if (!lib) { $("#setupErr").textContent = "Choose a folder first."; return; }
-    if (await setupSave({library: lib, create_library: true})) setupStep(1);
+    if (await setupSave({library: lib, create_library: true})) {
+      SETUP.askFirst = !(SETUP.info?.found?.[lib] > 0);      // an empty library: offer to find a first series
+      $("#setupFirstLi").classList.toggle("hidden", !SETUP.askFirst);
+      setupStep(1);
+    }
   } else if (SETUP.step === 1) {
     const dev = $("#setupDevice").value, patch = {righttoleft: $("#setupRtl").checked};
     if (dev) patch.profile = dev;
     if ($("#setupFormat").value) patch.format = $("#setupFormat").value;
     if (await setupSave({kcc_opts: patch})) { setupNamePreview(); setupStep(2); }
-  } else {
+  } else if (SETUP.step === 2) {
     const t = $("#setupTemplate").value.trim();
     if (!/\{volume[23]?\}/.test(t)) { $("#setupErr").textContent = "The name needs {volume}, or every book would get the same name."; return; }
-    if (await setupSave({filename_template: t, onboarded: true})) setupDone(true);
+    if (SETUP.askFirst) { if (await setupSave({filename_template: t})) setupStep(3); }
+    else if (await setupSave({filename_template: t, onboarded: true})) setupDone(true);
+  } else {
+    if (await setupSave({onboarded: true})) setupDone(true, $("#setupFirst").value.trim());
   }
 };
-$("#setupTemplate").onkeydown = $("#setupLib").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#setupNext").click(); } };
-function setupDone(finished) {
+$("#setupTemplate").onkeydown = $("#setupLib").onkeydown = $("#setupFirst").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#setupNext").click(); } };
+function setupDone(finished, first = "") {
   const d = $("#setupDlg");
   if (d.open) { d.dataset.done = "1"; d.close(); }
   fillSettings(); renderConvertSummary(); replan();
   LIB = null;
-  loadLibrary().then(() => { if (SETUP.firstTime) showTab(LIB?.length ? "library" : "home"); });
-  if (finished) toast(SETUP.firstTime ? "You're set up. Change anything later in Settings." : "Setup saved.");
+  loadLibrary().then(() => {
+    if (first) {                                   // the title asked for in the last step: look for it now
+      showTab("home"); $("#q").value = first; $("#searchForm").requestSubmit(); $("#q").focus();
+    } else if (SETUP.firstTime) showTab(LIB?.length ? "library" : "home");
+  });
+  if (finished) toast(first ? `You're set up. Searching for "${first}".`
+    : SETUP.firstTime ? "You're set up. Change anything later in Settings." : "Setup saved.");
   // the dialog is gone: the keyboard goes to the page you land on
   setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) $(".navlist a.active")?.focus(); }, 0);
 }

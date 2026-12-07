@@ -425,7 +425,7 @@
 <dialog id="setupDlg" class="setup"><article>
   <header>
     <div class="setup-top"><strong>Set up %APP_NAME%</strong><button type="button" class="link-btn" id="setupSkip">Skip setup</button></div>
-    <ol class="setup-steps" id="setupSteps"><li>Library</li><li>E-reader</li><li>File names</li></ol>
+    <ol class="setup-steps" id="setupSteps"><li>Library</li><li>E-reader</li><li>File names</li><li id="setupFirstLi" class="hidden">First manga</li></ol>
   </header>
 
   <section class="setup-step" data-step="0">
@@ -454,6 +454,13 @@
     <div id="setupNames" class="setup-names" role="radiogroup" aria-label="File name"></div>
     <label class="adv-only">Custom pattern <small class="muted">(optional)</small> <input id="setupTemplate" autocomplete="off" spellcheck="false"></label>
     <p class="hint">Example: <b id="setupPreview"></b></p>
+  </section>
+
+  <section class="setup-step hidden" data-step="3">
+    <h3>What would you like to read first?</h3>
+    <p class="muted">Type a title and %APP_NAME% looks for it when setup ends. Open one and download a volume to start your library.</p>
+    <label>Title <input id="setupFirst" type="search" autocomplete="off" placeholder="A manga you like"></label>
+    <p class="hint">You can leave this empty and search later.</p>
   </section>
 
   <footer class="row between">
