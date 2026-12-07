@@ -1,5 +1,6 @@
 /* Library: cover cards and the list view. */
-.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--s4)}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--lib-card,160px),1fr));gap:var(--s4)}
+#libSize{width:110px;flex:none;margin:0}
 .lcard{background:var(--pico-card-background-color);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;cursor:pointer;
   transition:border-color var(--ease);display:flex;flex-direction:column}
 .lcard:hover{border-color:var(--btn-line)}

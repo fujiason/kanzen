@@ -116,17 +116,20 @@
         </div>
       </header>
       <div class="toolbar" id="libTools">
-        <input id="libFilter" type="search" placeholder="Filter by title or author" aria-label="Filter by title or author">
+        <input id="libFilter" type="search" placeholder="Filter by title or author" aria-label="Filter by title or author" title="Filter (/)">
         <select id="libShow" aria-label="Status">
           <option value="">All series</option>
           <option value="reading">Reading</option>
           <option value="new">New chapters</option>
           <option value="attention">Needs attention</option>
           <option value="complete">Complete</option>
+          <option value="missing">Missing volumes</option>
+          <option value="unconverted">Not converted</option>
         </select>
         <select id="libAuthor" class="adv-only" aria-label="Author"><option value="">All authors</option></select>
         <select id="libSort" aria-label="Sort by">
           <option value="title">Sort: title</option>
+          <option value="added">Sort: recently added</option>
           <option value="read">Sort: last read</option>
           <option value="new">Sort: new chapters</option>
           <option value="author">Sort: author</option>
@@ -136,6 +139,7 @@
           <button type="button" id="libGridBtn" title="Covers" aria-label="Covers"><svg class="ico"><use href="#i-grid"/></svg></button>
           <button type="button" id="libListBtn" title="List" aria-label="List"><svg class="ico"><use href="#i-list"/></svg></button>
         </div>
+        <input type="range" id="libSize" min="120" max="260" step="10" title="Cover size" aria-label="Cover size">
       </div>
       <div id="libCards" class="lib-grid"></div>
       <p id="libPath" class="mono muted lib-path adv-only"></p>
@@ -459,6 +463,7 @@
         <button type="button" data-mode="single" title="One page at a time">Page</button>
         <button type="button" data-mode="spread" title="Two pages side by side">Two pages</button>
       </div>
+      <button class="rd-btn rd-wide" id="rdDirBtn" title="Reading direction (D)" aria-label="Reading direction"></button>
       <select id="rdFit" class="rd-select" title="Fit" aria-label="Fit">
         <option value="width">Fit width</option><option value="height">Fit height</option><option value="original">Original size</option>
       </select>
@@ -471,6 +476,7 @@
         <button class="rd-btn" id="rdAuto" title="Auto-scroll (A)" aria-label="Auto-scroll" aria-pressed="false"><svg class="ico"><use id="rdAutoIcon" href="#i-play"/></svg></button>
         <input type="range" id="rdSpeed" min="10" max="400" step="5" title="Auto-scroll speed" aria-label="Auto-scroll speed">
       </div>
+      <button class="rd-btn" id="rdGridBtn" title="All pages of this chapter (G)" aria-label="All pages of this chapter" aria-controls="rdGrid" aria-expanded="false"><svg class="ico"><use href="#i-grid"/></svg></button>
       <button class="rd-btn" id="rdMore" title="More reader settings" aria-label="More reader settings" aria-expanded="false"><svg class="ico"><use href="#i-sliders"/></svg></button>
       <button class="rd-btn" id="rdFull" title="Fullscreen (F)" aria-label="Fullscreen"><svg class="ico"><use href="#i-full"/></svg></button>
       <button class="rd-btn" id="rdHelpBtn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg class="ico"><use href="#i-help"/></svg></button>
@@ -481,14 +487,18 @@
     <label>Reading direction
       <select id="rdDir"><option value="auto">Same as Settings</option><option value="rtl">Right to left</option><option value="ltr">Left to right</option></select></label>
     <label class="inline" id="rdOffsetRow"><input type="checkbox" role="switch" id="rdOffset"> Cover on its own page</label>
+    <label class="inline" id="rdWheelRow"><input type="checkbox" role="switch" id="rdWheel"> Mouse wheel and trackpad turn the page</label>
     <label id="rdGapRow">Space between pages <input type="range" id="rdGap" min="0" max="40" step="2"></label>
     <label>Background
       <select id="rdBg"><option value="black">Black</option><option value="gray">Grey</option><option value="white">White</option></select></label>
+    <label>Brightness <span id="rdBrightVal" class="rd-pop-val"></span><input type="range" id="rdBright" min="50" max="150" step="5"></label>
+    <label>Warmth <span id="rdWarmVal" class="rd-pop-val"></span><input type="range" id="rdWarm" min="0" max="100" step="5"></label>
     <p class="rd-pop-note">Saved for this series.</p>
   </div>
 
   <aside class="rd-panel" id="rdPanel" aria-label="Chapters">
-    <div class="rd-panel-head"><strong>Chapters</strong><span id="rdPanelCount" class="muted small"></span></div>
+    <div class="rd-panel-head"><strong>Chapters</strong><span id="rdPanelCount" class="muted small"></span>
+      <button type="button" class="rd-link" id="rdUnreadAll" title="Mark every chapter of this series as unread">Mark all unread</button></div>
     <div class="rd-panel-list" id="rdPanelList"></div>
   </aside>
 
@@ -502,6 +512,11 @@
   </footer>
 
   <div class="rd-flash hidden" id="rdFlash" role="status"></div>
+
+  <div class="rd-grid hidden" id="rdGrid" role="dialog" aria-label="All pages of this chapter">
+    <div class="rd-grid-head"><strong id="rdGridTitle"></strong><button class="rd-btn" id="rdGridClose" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <div class="rd-grid-list" id="rdGridList"></div>
+  </div>
 
   <div class="rd-help hidden" id="rdHelp" role="dialog" aria-label="Keyboard shortcuts">
     <div class="rd-help-card">

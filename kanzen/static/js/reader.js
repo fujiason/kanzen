@@ -126,6 +126,14 @@ const Reader = (() => {
     $("#rdSpeed").value = v.speed;
     $("#rdDir").value = v.direction; $("#rdOffset").checked = !!v.cover_offset; $("#rdGap").value = v.gap; $("#rdBg").value = v.background;
     $("#rdOffsetRow").classList.toggle("hidden", v.mode !== "spread");
+    $("#rdWheel").checked = !!v.wheel_turns; $("#rdWheelRow").classList.toggle("hidden", v.mode === "strip");
+    $("#rdBright").value = v.brightness; $("#rdBrightVal").textContent = v.brightness + "%";
+    $("#rdWarm").value = v.warmth; $("#rdWarmVal").textContent = v.warmth + "%";
+    root.toggleAttribute("data-tint", v.brightness !== 100 || v.warmth > 0);
+    root.style.setProperty("--rd-bright", v.brightness / 100);
+    root.style.setProperty("--rd-warm", v.warmth / 100);
+    $("#rdDirBtn").textContent = rtl() ? "Right to left" : "Left to right";
+    $("#rdDirBtn").title = (rtl() ? "Reading right to left" : "Reading left to right") + ". Click to switch (D)";
     $("#rdGapRow").classList.toggle("hidden", v.mode !== "strip");
     $("#rdSlider").dir = paged() && rtl() ? "rtl" : "ltr";
     $("#rdPrev").title = "Previous chapter ([)"; $("#rdNext").title = "Next chapter (])";
@@ -144,6 +152,11 @@ const Reader = (() => {
     viewTimer = setTimeout(() => api("readerprefs", {folder, view}).catch(() => {}), 500);
   }
   const zoomBy = d => setView({zoom: clamp(Math.round((R.view.zoom + d) / 10) * 10, 30, 300)});
+  function flipDirection() {
+    if (!paged()) return flash("The long strip always reads downwards");
+    setView({direction: rtl() ? "ltr" : "rtl"}, true);
+    flash(rtl() ? "Right to left" : "Left to right");
+  }
 
   /* ---------------- showing a chapter ---------------- */
   async function go(i, page = 0, fromEnd = false) {
@@ -376,7 +389,8 @@ const Reader = (() => {
 
   /* ---------------- toolbars that hide while you read ---------------- */
   let hideTimer = null;
-  const overlayOpen = () => root.classList.contains("panel-on") || !$("#rdPop").classList.contains("hidden") || !$("#rdHelp").classList.contains("hidden");
+  const overlayOpen = () => root.classList.contains("panel-on") || !$("#rdPop").classList.contains("hidden") || !$("#rdHelp").classList.contains("hidden")
+    || !$("#rdGrid").classList.contains("hidden");
   function wake(ms = 2600) {
     root.classList.remove("chrome-off");
     clearTimeout(hideTimer);
@@ -393,7 +407,7 @@ const Reader = (() => {
     lastMove = [e.clientX, e.clientY];
     wake();
   });
-  for (const id of ["rdTop", "rdBottom", "rdPanel", "rdPop"]) {
+  for (const id of ["rdTop", "rdBottom", "rdPanel", "rdPop", "rdGrid"]) {
     $("#" + id).addEventListener("mouseenter", () => { R.hover = true; });
     $("#" + id).addEventListener("mouseleave", () => { R.hover = false; });
   }
@@ -401,14 +415,15 @@ const Reader = (() => {
     root.classList.remove("panel-on"); $("#rdList").setAttribute("aria-expanded", "false");
     $("#rdPop").classList.add("hidden"); $("#rdMore").setAttribute("aria-expanded", "false");
     $("#rdHelp").classList.add("hidden");
+    $("#rdGrid").classList.add("hidden"); $("#rdGridBtn").setAttribute("aria-expanded", "false"); $("#rdGridList").innerHTML = "";
     R.hover = false;
   }
   let flashTimer = null;
-  function flash(text, sub = "") {
+  function flash(text, sub = "", ms = 1400) {
     const f = $("#rdFlash");
     f.innerHTML = esc(text) + (sub ? `<small>${esc(sub)}</small>` : "");
     f.classList.remove("hidden");
-    clearTimeout(flashTimer); flashTimer = setTimeout(() => f.classList.add("hidden"), 1400);
+    clearTimeout(flashTimer); flashTimer = setTimeout(() => f.classList.add("hidden"), ms);
   }
 
   /* ---------------- what's on screen ---------------- */
@@ -430,10 +445,13 @@ const Reader = (() => {
       const read = done.includes(c.name), here = i === R.i;
       html += `<div class="rd-ch${here ? " cur" : ""}${read ? " read" : ""}">
         <button type="button" class="mark" data-mark="${i}" aria-pressed="${read}" aria-label="${esc(c.name)} read" title="${read ? "Mark as unread" : "Mark as read"}">${icon("check")}</button>
-        <button type="button" class="go" data-i="${i}"${here ? ' aria-current="true"' : ""}><span class="nm">${esc(c.name)}</span>${here && R.pages.length ? `<span class="st">${R.page + 1}/${R.pages.length}</span>` : ""}</button></div>`;
+        <button type="button" class="go" data-i="${i}"${here ? ' aria-current="true"' : ""}><span class="nm">${esc(c.name)}</span>${here && R.pages.length ? `<span class="st">${R.page + 1}/${R.pages.length}</span>` : ""}</button>
+        ${i ? `<button type="button" class="upto" data-upto="${i}" title="Mark this chapter and every one before it as read" aria-label="${esc(c.name)}: mark it and every chapter before it as read">Read up to here</button>` : ""}</div>`;
     });
     box.innerHTML = html; box.dataset.cur = R.i;
-    $("#rdPanelCount").textContent = `${done.filter(n => R.list.some(c => c.name === n)).length} of ${R.list.length} read`;
+    const count = done.filter(n => R.list.some(c => c.name === n)).length;
+    $("#rdPanelCount").textContent = `${count} of ${R.list.length} read`;
+    $("#rdUnreadAll").classList.toggle("hidden", !count);
   }
   function togglePanel(on) {
     const want = on ?? !root.classList.contains("panel-on");
@@ -464,14 +482,24 @@ const Reader = (() => {
     if (!R.open || !R.folder) return;
     navigator.sendBeacon(withToken("/api/progress"), JSON.stringify(pending || saveBody()));
   });
-  async function markRead(i) {
-    const name = R.list[i].name, on = !(R.progress.read || []).includes(name);
+  // read: {chapter name: true or false}. `again` finds the control to put the keyboard back on.
+  async function mark(read, again, say) {
     try {
-      R.progress = await api("progress", {...saveBody(), read: {[name]: on}});
-      const there = document.activeElement?.matches?.("#rdPanelList [data-mark]");
+      R.progress = await api("progress", {...saveBody(), read});
+      const there = document.activeElement?.closest?.("#rdPanel");
       buildPanel();
-      if (there) $(`#rdPanelList [data-mark="${i}"]`)?.focus();      // the list was drawn again: stay on the same mark
+      if (there) ($(again) || $("#rdPanelList .cur .go"))?.focus();      // the list was drawn again: stay where you were
+      if (say) flash(say);
     } catch (err) { oops(err); }
+  }
+  const markRead = i => mark({[R.list[i].name]: !(R.progress.read || []).includes(R.list[i].name)}, `#rdPanelList [data-mark="${i}"]`);
+  // Every chapter before this one too: for a series you had read somewhere else before.
+  const markUpTo = i => mark(Object.fromEntries(R.list.slice(0, i + 1).map(c => [c.name, true])), `#rdPanelList [data-upto="${i}"]`,
+    `${plural(i + 1, "chapter")} marked as read`);
+  async function markAllUnread() {
+    const n = (R.progress.read || []).length;
+    if (!n || !await ask(`Mark every chapter of ${R.title} as unread?`, `${plural(n, "chapter")} marked as read become unread. The page you are on is kept.`, "Mark as unread")) return;
+    await mark(Object.fromEntries((R.progress.read || []).map(name => [name, false])), "#rdUnreadAll", "Every chapter is unread");
   }
 
   /* ---------------- fullscreen ---------------- */
@@ -490,7 +518,29 @@ const Reader = (() => {
   });
 
   /* ---------------- mouse ---------------- */
+  // Drag with the mouse to move around a page that is bigger than the window.
+  let drag = null, dragged = false;
+  body.addEventListener("pointerdown", e => {
+    dragged = false;
+    if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("button")) return;
+    if (body.scrollWidth <= body.clientWidth + 1 && body.scrollHeight <= body.clientHeight + 1) return;
+    drag = {x: e.clientX, y: e.clientY, left: body.scrollLeft, top: body.scrollTop, moved: false};
+  });
+  window.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved) {
+      if (Math.abs(dx) + Math.abs(dy) < 6) return;
+      drag.moved = true; R.pin = null; root.classList.add("dragging");
+      if (R.auto && !R.paused) pauseAuto(false);
+    }
+    body.scrollLeft = drag.left - dx; body.scrollTop = drag.top - dy;
+  });
+  const endDrag = () => { if (!drag) return; dragged = drag.moved; drag = null; root.classList.remove("dragging"); };
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
   body.addEventListener("click", e => {
+    if (dragged) { dragged = false; return; }       // the end of a drag is not a click
     if (e.target.closest("[data-rd-close]")) return close();
     if (overlayOpen()) return closeOverlays();
     if (getSelection()?.toString()) return;
@@ -499,13 +549,17 @@ const Reader = (() => {
     if (x > 0.35 && x < 0.65) return toggleChrome();
     turn((x < 0.5) === rtl() ? 1 : -1);          // right-to-left: the left side goes forward
   });
-  let wheelAt = 0;
+  let wheelAt = 0, wheelHinted = false;
   body.addEventListener("wheel", e => {
     if (e.ctrlKey) { e.preventDefault(); return zoomBy(e.deltaY < 0 ? 10 : -10); }
     R.pin = null;
     if (!paged() || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     const d = e.deltaY > 0 ? 1 : -1;
     if (canScroll(d)) return;                    // a tall page scrolls first
+    if (!R.view.wheel_turns) {                   // say once how to turn the page instead
+      if (!wheelHinted) { wheelHinted = true; flash("Turn the page with the arrow keys or a click on its side", "Or switch on the mouse wheel in More reader settings", 3500); }
+      return;
+    }
     e.preventDefault();
     if (Date.now() - wheelAt > 280) { wheelAt = Date.now(); turn(d); }
   }, {passive: false});
@@ -520,8 +574,10 @@ const Reader = (() => {
     ["Home · End", "First or last page of the chapter"],
     ["[ · ]", "Previous or next chapter"],
     ["C", "Chapter list"],
+    ["G", "All pages of this chapter, to jump to one"],
+    ["D", "Switch the reading direction (one page and two pages)"],
     ["M", "Change layout: strip, page, two pages"],
-    ["+ · − · 0", "Zoom in, zoom out, reset (or Ctrl+wheel)"],
+    ["+ · − · 0", "Zoom in, zoom out, reset (or Ctrl+wheel). Drag a zoomed page to move it"],
     ["A", "Auto-scroll on or off (long strip). Space pauses it"],
     ["F", "Fullscreen"],
     ["?", "This list"],
@@ -535,6 +591,20 @@ const Reader = (() => {
     if (want) { wake(); $("#rdHelpClose").focus(); }             // the keyboard goes where the shortcuts are shown
     else if (was) $("#rdHelpBtn").focus();                       // and back to the button that opened them
   }
+  // Every page of this chapter, small, to jump to one.
+  function toggleGrid(on) {
+    const want = on ?? $("#rdGrid").classList.contains("hidden"), was = !$("#rdGrid").classList.contains("hidden");
+    closeOverlays();
+    if (!want) { if (was) $("#rdGridBtn").focus(); return; }
+    const shown = paged() ? R.spreads[spreadIndex(R.page)] || [R.page] : [R.page];
+    $("#rdGridTitle").textContent = `${cur().name || ""}: ${plural(R.pages.length, "page")}`;
+    $("#rdGridList").innerHTML = R.pages.map((src, p) => `<button type="button" data-gp="${p}"${shown.includes(p) ? ' aria-current="true"' : ""} aria-label="Page ${p + 1}">
+      <img src="${esc(fileUrl(src))}" loading="lazy" decoding="async" alt="" draggable="false"><span>${p + 1}</span></button>`).join("");
+    $("#rdGrid").classList.remove("hidden"); $("#rdGridBtn").setAttribute("aria-expanded", "true");
+    wake();
+    const here = $("#rdGridList [aria-current]") || $("#rdGridList button");
+    here?.scrollIntoView({block: "center"}); here?.focus({preventScroll: true});
+  }
   document.addEventListener("keydown", e => {
     if (!R.open || document.querySelector("dialog[open]")) return;
     const k = e.key, typing = e.target.closest?.("input, select, textarea");
@@ -545,6 +615,7 @@ const Reader = (() => {
     }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (!$("#rdHelp").classList.contains("hidden")) { if (k === "?") toggleHelp(false); return; }
+    if (!$("#rdGrid").classList.contains("hidden")) { if (k === "g" || k === "G") { e.preventDefault(); toggleGrid(false); } return; }
     const flip = rtl() && paged();                  // a strip reads downwards: right is always onwards
     const fwd = flip ? "ArrowLeft" : "ArrowRight", back = flip ? "ArrowRight" : "ArrowLeft";
     const moving = [fwd, back, "ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(k);
@@ -571,6 +642,8 @@ const Reader = (() => {
     else if (k === "-" || k === "_") zoomBy(-10);
     else if (k === "0") setView({zoom: 100});
     else if (k === "?") toggleHelp();
+    else if (k === "g" || k === "G") toggleGrid();
+    else if (k === "d" || k === "D") flipDirection();
     else used = false;
     if (used) { e.preventDefault(); leaveChrome(); }
   });
@@ -603,6 +676,17 @@ const Reader = (() => {
   $("#rdOffset").onchange = () => setView({cover_offset: $("#rdOffset").checked}, true);
   $("#rdGap").oninput = () => setView({gap: +$("#rdGap").value});
   $("#rdBg").onchange = () => setView({background: $("#rdBg").value});
+  $("#rdWheel").onchange = () => setView({wheel_turns: $("#rdWheel").checked});
+  $("#rdBright").oninput = () => setView({brightness: +$("#rdBright").value});
+  $("#rdWarm").oninput = () => setView({warmth: +$("#rdWarm").value});
+  $("#rdDirBtn").onclick = e => { flipDirection(); if (e.detail) leaveChrome(); };
+  $("#rdGridBtn").onclick = () => toggleGrid();
+  $("#rdGridClose").onclick = () => toggleGrid(false);
+  $("#rdGridList").addEventListener("click", e => {
+    const b = e.target.closest("[data-gp]");
+    if (b) { toggleGrid(false); toPage(+b.dataset.gp); root.focus({preventScroll: true}); }
+  });
+  $("#rdUnreadAll").onclick = markAllUnread;
   $("#rdFull").onclick = () => fullscreen();
   $("#rdHelpBtn").onclick = () => toggleHelp();
   $("#rdHelpClose").onclick = () => toggleHelp(false);
@@ -615,8 +699,9 @@ const Reader = (() => {
     toPage(Math.floor(f * R.pages.length));
   };
   $("#rdPanelList").addEventListener("click", e => {
-    const mark = e.target.closest("[data-mark]");
-    if (mark) { e.stopPropagation(); return markRead(+mark.dataset.mark); }
+    const m = e.target.closest("[data-mark]"), upto = e.target.closest("[data-upto]");
+    if (m) { e.stopPropagation(); return markRead(+m.dataset.mark); }
+    if (upto) { e.stopPropagation(); return markUpTo(+upto.dataset.upto); }
     const b = e.target.closest("[data-i]");
     if (b) { togglePanel(false); go(+b.dataset.i, 0); }
   });

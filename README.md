@@ -99,7 +99,7 @@ The app opens in **simple view**:
 |---|---|
 | **Search** | Type a title, or paste a series link from a supported source. |
 | **Series** | Volumes appear as covers, with the ones you don't have already selected. **Get N volumes** downloads the missing chapters, groups them into `Volume N` folders and converts them. Finished volumes show ✓. Hover a volume and click the picture button to use your own cover. **Back** at the top returns to the Library or Search. |
-| **Library** | Everything in your manga folder. Filter by status or author, sort, and switch between covers and a list. **Check all** looks up every linked series for new chapters, and **Refresh** reads the folder again. |
+| **Library** | Everything in your manga folder. Filter by title, status (including missing volumes and not converted) or author, sort (including recently added), switch between covers and a list, and set the cover size. The filter is kept between visits, and `/` jumps to it. **Check all** looks up every linked series for new chapters, and **Refresh** reads the folder again. |
 | **Reader** | Opens from the Library or a series, without the internet. See below. |
 | **Convert files** | Drop folders or CBZ / CBR / CB7 / PDF files onto the window and convert them for your e-reader. |
 | **Settings** | Your manga folder and e-reader (device, format, reading direction). |
@@ -119,14 +119,15 @@ MOBI/AZW3 output needs KindleGen, which comes with Amazon's free *Kindle Preview
 
 | | |
 |---|---|
-| **Modes** | Long strip, single page, or two-page spreads (right-to-left aware, with a cover offset). |
-| **Fit** | Fit width, fit height or original size, plus zoom. |
+| **Modes** | Long strip, single page, or two-page spreads (right-to-left aware, with a cover offset). The reading direction has its own button. |
+| **Fit** | Fit width, fit height or original size, plus zoom. Drag a zoomed page to move it. |
+| **Look** | Background colour, brightness and warmth. |
 | **Auto-scroll** | In long strip, with adjustable speed. It pauses while the pointer is over the toolbar and when you press a key. |
 | **Flow** | The next pages and the next chapter are loaded ahead; the end of a chapter runs into the next one. |
-| **Navigation** | A thin progress bar, a chapter list panel, and toolbars that hide while you read. |
+| **Navigation** | A thin progress bar, a chapter list panel (with **Read up to here** and **Mark all unread**), a grid of every page in the chapter, and toolbars that hide while you read. In one page and two pages the mouse wheel scrolls a tall page but only turns pages if you switch that on, so a trackpad doesn't skip pages. |
 | **Memory** | Your place and your reader settings are saved per series. |
 
-Keys: `←` `→` turn pages (following the reading direction), `Space` / `Shift+Space` and `PageDown` / `PageUp` move on and back, `Home` / `End` jump, `[` `]` change chapter, `F` is fullscreen, `A` toggles auto-scroll, `?` shows every shortcut, `Esc` closes.
+Keys: `←` `→` turn pages (following the reading direction), `Space` / `Shift+Space` and `PageDown` / `PageUp` move on and back, `Home` / `End` jump, `[` `]` change chapter, `G` shows every page, `D` switches the reading direction, `F` is fullscreen, `A` toggles auto-scroll, `?` shows every shortcut, `Esc` closes.
 
 ### Sources
 

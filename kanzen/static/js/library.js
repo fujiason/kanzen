@@ -1,5 +1,5 @@
 "use strict";
-/* Library: cards, list view, filters, sort. */
+/* Library: cards, list view, filters, sort, cover size. */
 /* ---------------- library ---------------- */
 let LIB = null, libSeq = 0;
 async function loadLibrary() {
@@ -33,7 +33,15 @@ const SORTS = {
   new: (a, b) => (b.latest?.new || 0) - (a.latest?.new || 0),
   author: (a, b) => (!a.authors) - (!b.authors) || a.authors.localeCompare(b.authors, undefined, {sensitivity: "base"}),
   size: (a, b) => (b.status?.size || 0) - (a.status?.size || 0),
+  added: (a, b) => (b.added || 0) - (a.added || 0),
 };
+const SHOWS = {
+  reading: isReading,
+  new: r => !!r.latest?.new,
+  missing: r => !!r.status?.missing?.length,
+  unconverted: r => !!r.status?.not_converted?.length,
+};
+const shows = (r, show) => !show || (SHOWS[show] ? SHOWS[show](r) : stateOf(r) === show);
 const libCover = r => r.cover ? imgUrl(r.cover, r.source) : r.local_cover ? coverUrl(r.folder, 1) : r.thumb ? fileUrl(r.thumb) : "";
 const volsText = st => st.total ? `${st.books} of ${plural(st.total, "volume")}` : st.books ? plural(st.books, "book") : "No books yet";
 const chipsHtml = st => (st.chips || []).map(c => `<span class="lchip ${esc(c.kind)}" title="${esc(c.title || "")}">${esc(c.text)}</span>`).join("");
@@ -54,7 +62,7 @@ function renderLibrary() {
   const author = CFG?.advanced ? want : "";
   const rows = LIB.filter(r => (!f || r.title.toLowerCase().includes(f) || r.folder.toLowerCase().includes(f) || r.authors.toLowerCase().includes(f))
     && (!author || r.authors === author)
-    && (!show || (show === "reading" ? isReading(r) : show === "new" ? !!r.latest?.new : stateOf(r) === show)));
+    && shows(r, show));
   rows.sort((a, b) => SORTS[$("#libSort").value](a, b) || SORTS.title(a, b));
 
   const newTotal = LIB.filter(r => r.latest?.new).length, count = k => LIB.filter(r => stateOf(r) === k).length;
@@ -67,6 +75,7 @@ function renderLibrary() {
   $("#libTools").classList.toggle("hidden", !LIB.length);
   $("#libCheck").classList.toggle("hidden", !LIB.some(r => r.linked));
   $("#libGridBtn").setAttribute("aria-pressed", String(!list)); $("#libListBtn").setAttribute("aria-pressed", String(list));
+  $("#libSize").classList.toggle("hidden", list);
 
   const box = $("#libCards");
   box.className = list && rows.length ? "lib-list" : "lib-grid";
@@ -114,7 +123,7 @@ function renderLibrary() {
 $("#libCards").addEventListener("click", e => {
   const act = e.target.closest("[data-lib]"), read = e.target.closest("[data-readf]"), card = e.target.closest("[data-folder]");
   if (act) {
-    if (act.dataset.lib === "clear") { $("#libFilter").value = ""; $("#libShow").value = ""; $("#libAuthor").value = ""; return renderLibrary(); }
+    if (act.dataset.lib === "clear") { $("#libFilter").value = ""; $("#libShow").value = ""; $("#libAuthor").value = ""; saveFilters(); return renderLibrary(); }
     if (act.dataset.lib === "search") { showTab("home"); return $("#q").focus(); }
     return showTab(act.dataset.lib);
   }
@@ -124,9 +133,31 @@ $("#libCards").addEventListener("click", e => {
 $("#libCards").addEventListener("keydown", e => {
   if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-folder]")) { e.preventDefault(); openSeries({folder: e.target.dataset.folder}); }
 });
-$("#libFilter").oninput = renderLibrary;
-$("#libShow").onchange = renderLibrary;
-$("#libAuthor").onchange = renderLibrary;
+// The filter, status and author stay as you left them, between visits and after a restart.
+const FILTERS = {libFilter: "lib-filter", libShow: "lib-show", libAuthor: "lib-author"};
+function saveFilters() { for (const [id, key] of Object.entries(FILTERS)) store.set(key, $("#" + id).value); }
+for (const [id, key] of Object.entries(FILTERS)) {
+  const el = $("#" + id), was = store.get(key, "");
+  if (id === "libAuthor") { if (was) el.innerHTML += `<option>${esc(was)}</option>`; }   // the list is filled with the library
+  el.value = was;
+  if (el.value !== was) el.value = "";             // a status that no longer exists
+  el[id === "libFilter" ? "oninput" : "onchange"] = () => { saveFilters(); renderLibrary(); };
+}
+// "/" jumps to the filter, as in many apps, when you aren't typing somewhere else
+document.addEventListener("keydown", e => {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || !onTab("library") || Reader.isOpen() || $("dialog[open]")) return;
+  if (e.target.closest?.("input, select, textarea, [contenteditable]")) return;
+  e.preventDefault(); $("#libFilter").focus(); $("#libFilter").select();
+});
+// Cover size: the width each cover gets in the grid
+function setCoverSize(px) {
+  const n = clamp(+px || 160, 120, 260);
+  $("#libSize").value = n;
+  $("#libCards").style.setProperty("--lib-card", n + "px");
+  return n;
+}
+setCoverSize(store.get("lib-size", 160));
+$("#libSize").oninput = () => store.set("lib-size", setCoverSize($("#libSize").value));
 $("#libSort").value = store.get("lib-sort", "title");
 if (!$("#libSort").value) $("#libSort").value = "title";
 $("#libSort").onchange = () => { store.set("lib-sort", $("#libSort").value); renderLibrary(); };

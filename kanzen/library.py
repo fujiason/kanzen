@@ -942,7 +942,10 @@ def set_progress(folder, chapter, page, pages, read=None):
 READER_FILE = paths.DATA_DIR / "reader.json"
 # `fit` is for the long strip, `fit_paged` for one page and two pages: each has its own natural default
 READER_DEFAULTS = {"mode": "strip", "fit": "width", "fit_paged": "height", "zoom": 100, "direction": "auto",
-                   "cover_offset": True, "speed": 60, "gap": 0, "background": "black"}
+                   "cover_offset": True, "speed": 60, "gap": 0, "background": "black",
+                   # in one page and two pages, the mouse wheel and trackpad scroll a tall page but don't turn it
+                   # unless this is on (a trackpad's momentum would skip pages); brightness and warmth are in %
+                   "wheel_turns": False, "brightness": 100, "warmth": 0}
 _FITS = ("width", "height", "original")
 _READER_CHOICES = {"mode": ("strip", "single", "spread"), "fit": _FITS, "fit_paged": _FITS,
                    "direction": ("auto", "rtl", "ltr"), "background": ("black", "gray", "white")}
@@ -962,6 +965,12 @@ def _clean_reader(v):
             out[k] = _num(val, 0, 0, 80)
         elif k == "cover_offset":
             out[k] = _bool(val, True)
+        elif k == "wheel_turns":
+            out[k] = _bool(val, False)
+        elif k == "brightness":
+            out[k] = _num(val, 100, 50, 150)
+        elif k == "warmth":
+            out[k] = _num(val, 0, 0, 100)
     return out
 
 
@@ -1131,13 +1140,18 @@ def library_overview(settings):
                 "name": n, "number": float(volume_dir_number(chaps[n]["path"])) if chaps[n].get("flat")
                 else sources.parse_chapter_number(n)}))
             thumb = first_page(chaps[first]["path"])
+        try:
+            sd = d.stat()                # when the series folder was made: macOS and Windows keep it
+            added = int(getattr(sd, "st_birthtime", 0) or sd.st_ctime)
+        except OSError:
+            added = 0
         out.append({"folder": d.name, "path": str(d), "chapters": len(chaps),
                     "loose": sum(1 for c in chaps.values() if not c["volume_dir"]),
                     "volume_dirs": len(vols), "cbz": len(list_books(d)),
                     "linked": bool(st.get("id")), "title": st.get("title") or d.name,
                     "authors": st.get("authors") or "", "source": st.get("source") or "",
                     "cover": str(st.get("cover") or ""), "latest": clean_latest(st.get("latest")),
-                    "local_cover": bool(cover_path(d, 1)), "thumb": thumb,
+                    "local_cover": bool(cover_path(d, 1)), "thumb": thumb, "added": added,
                     "reading": reading.get(d.name) if isinstance(reading.get(d.name), dict) else {}})
     return out
 
