@@ -1,17 +1,17 @@
 # Kanzen
 
-A manga library manager, e-reader converter and reader for Windows and macOS, in one app.
+Kanzen keeps your manga in order, turns it into books for your e-reader, and lets you read it on your computer. It runs on Windows and macOS.
 
-**Pick a series, pick your e-reader, click once: Kanzen turns it into a shelf of properly named, Kindle-ready volumes, and you can read them offline in the app too.**
+**Choose a series and your e-reader, then press one button. You get a shelf of Kindle-ready volumes with sensible names, and you can read them in the app without an internet connection.**
 
 <p align="center"><img src="docs/demo.gif" alt="Searching for a series, choosing volumes, and getting finished Kindle books in the library" width="820"></p>
 
-- **Library**: every series in your manga folder, with what's complete, what's missing and what's new.
-- **Convert**: chapters are grouped into volumes and converted for your e-reader with the built-in
-  [Kindle Comic Converter](https://github.com/ciromattia/kcc), then named `Title v03 - Author.cbz`.
-- **Read**: a fast offline reader with long-strip, single-page and two-page modes that remembers where you stopped.
+- **Library**: see every series in your manga folder at a glance: which ones are complete, which have gaps, and which have new chapters.
+- **Convert**: Kanzen sorts chapters into volumes, converts them for your e-reader with the built-in
+  [Kindle Comic Converter](https://github.com/ciromattia/kcc), and names them like `Title v03 - Author.cbz`.
+- **Read**: a quick reader that scrolls long strips or shows one or two pages at a time, and picks up where you left off.
 
-One click runs the whole chain: **get the chapters → group them into volumes → convert → name the files**.
+That one button does the whole job: it **gets the chapters, groups them into volumes, converts them and names the files**.
 
 What might come later: [Roadmap](docs/ROADMAP.md).
 
@@ -143,9 +143,9 @@ Search and downloads use connectors for Weeb Central, MangaPill and MangaDex (`k
 
 ## Privacy and safety
 
-- No account, no telemetry. The app only talks to the sources you search, Wikipedia, MangaDex, and GitHub to check for updates (turn that off in Settings > About > Updates).
-- The interface is a page served on `127.0.0.1` to the app's own window. Each launch makes a random token that every request must carry (the app hands it to its own window; the page itself doesn't contain it), and requests from other sites or host names are refused, so web pages in your browser can't control the app.
-- Reading never uses the internet.
+- There's nothing to sign up for, and Kanzen doesn't report anything about you or how you use it. It only goes online to search the sites you choose, to look up volume lists on Wikipedia and MangaDex, and to ask GitHub whether there's a new version. You can turn that last one off in Settings > About > Updates.
+- What you see in the window is a small web page that Kanzen serves only on your own computer (`127.0.0.1`). Each time it starts, it makes a new secret key and gives it only to its own window (the key isn't written in the page). Anything that asks without the key, or comes from another website, is turned away, so a page open in your browser can't take control of Kanzen.
+- Reading doesn't need the internet at all.
 
 ## Building
 

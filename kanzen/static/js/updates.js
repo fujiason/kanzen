@@ -27,6 +27,8 @@ function renderAbout() {
   if (!CFG) return;
   const c = UPD?.current;
   $("#about").innerHTML = `<b>${esc(APP)} ${esc(CFG.app_version)}</b>${c?.build ? `, built ${esc(fmtBuild(c.build))}` : ""}${c?.commit ? ` (${esc(c.commit)})` : ""}.
+    ${esc(APP)} keeps your manga in order, turns it into books for your e-reader, and lets you read it here.
+    There's nothing to sign up for, and it doesn't report anything about you or how you use it.<br>
     ${CFG.desktop ? "Running as an app" : "Running in a browser tab"} on ${esc(CFG.platform)}.<br>
     Settings and reading progress are kept in <span class="mono">${esc(CFG.data_dir)}</span>${UPD?.enabled && UPD.source ? `<br>Updates come from <span class="mono">${esc(UPD.source)}</span>` : ""}`;
   // a build from GitHub chooses where its updates come from; a build of your own updates from its build folder
