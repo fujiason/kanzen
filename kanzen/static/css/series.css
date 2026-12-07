@@ -9,10 +9,11 @@ article>header strong{font-weight:600}
 .back-link:hover{color:var(--text);background:var(--nav-hover);text-decoration:none}
 
 /* header: the cover, a big title, a muted byline, quiet chips, then one main action and quiet ones */
-.series-head{display:flex;gap:var(--s6);margin-bottom:var(--s6);align-items:flex-start}
-.series-head img{width:180px;aspect-ratio:2/3;object-fit:cover;border-radius:var(--r-l);background:var(--img);flex:none;box-shadow:0 0 0 1px var(--line)}
-.series-head .meta{flex:1;min-width:0;padding-top:var(--s2)}
-.series-head h2{margin:0 0 var(--s1);font-size:var(--fs-28);overflow-wrap:anywhere}
+.series-head{display:flex;gap:var(--s6);margin:var(--s4) 0 var(--s6);align-items:flex-end;min-height:calc(var(--hero-h) - var(--s6) * 2)}
+.series-head img{width:220px;aspect-ratio:2/3;object-fit:cover;border-radius:var(--r-book);background:var(--img);flex:none;box-shadow:var(--book-shadow)}
+.series-head .meta{flex:1;min-width:0;padding-bottom:var(--s2)}
+.series-head h2{margin:0 0 var(--s2);font-size:var(--fs-48);line-height:1.05;overflow-wrap:anywhere}
+.series-backdrop{height:calc(var(--hero-h) + var(--s6))}
 .series-head p{margin:0 0 var(--s2);font-size:var(--fs-15)}
 .series-head .grid{margin-bottom:var(--s2)}
 .chips{display:flex;gap:var(--s2);flex-wrap:wrap;margin:var(--s3) 0 var(--s4)}
@@ -22,8 +23,10 @@ article>header strong{font-weight:600}
 .chip a:hover{text-decoration:underline}
 .chip-act{background:none;box-shadow:inset 0 0 0 1px var(--btn-line)}
 .head-actions{gap:var(--s2)}
-.read-btn{border-radius:999px;padding:0 1.5rem!important;font-weight:600;min-width:7rem}
-.head-actions .outline.secondary{border-radius:999px}
+.read-btn{border-radius:var(--r-pill);height:44px;padding:0 1.6rem!important;font-size:var(--fs-15);font-weight:600;min-width:8rem}
+.head-actions button{height:44px}
+.head-actions .outline.secondary{border-radius:var(--r-pill);--pico-border-color:transparent;--pico-background-color:var(--white-a14)}
+:root[data-theme=light] .head-actions .outline.secondary{--pico-background-color:var(--black-a1f)}
 .linkbox{display:flex;gap:var(--s2) var(--s3);align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:var(--s4);
   padding:var(--s2) var(--s2) var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r-m);background:var(--pico-card-background-color)}
 .linkbox small{font-size:var(--fs-13)}
@@ -51,7 +54,9 @@ article>header strong{font-weight:600}
 .stepbtn:disabled{opacity:.5}
 .runbar label.inline{height:var(--h-sm);line-height:1;font-size:var(--fs-13);white-space:nowrap}
 .runbar label.inline input[role=switch]{margin:0;align-self:center}
-.start-btn{margin-left:auto;height:40px;padding:0 1.5rem;border-radius:999px;font-size:var(--fs-15);font-weight:600;line-height:1}
+.start-btn{margin-left:auto;height:40px;padding:0 1.5rem;border-radius:var(--r-pill);font-size:var(--fs-15);font-weight:600;line-height:1;
+  --pico-background-color:var(--accent-soft);--pico-border-color:transparent;--pico-color:var(--accent-text)}
+.start-btn:is(:hover,:focus){--pico-background-color:var(--accent-fill);--pico-border-color:transparent;--pico-color:var(--white)}
 .start-btn:disabled{background:var(--soft2);border-color:var(--soft2);color:var(--pico-muted-color);opacity:1}
 .step-hint{margin:var(--s2) 0 0 var(--s1)}
 /* what the page warns about (left-out folders, guessed volumes): a tinted note, not loose coloured text */
@@ -59,22 +64,22 @@ article>header strong{font-weight:600}
   border:1px solid color-mix(in srgb,var(--warn) 25%,transparent);margin:0 0 var(--s3);line-height:1.45}
 
 /* volume cards */
-.vol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s4) var(--s3);margin-bottom:var(--s6)}
+.vol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s6) var(--s5);margin-bottom:var(--s6)}
 body.adv .vol-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
-.vcard{background:var(--pico-card-background-color);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;cursor:pointer;
-  transition:border-color var(--ease),box-shadow var(--ease);user-select:none;position:relative}
+.vcard{cursor:pointer;user-select:none;position:relative;border-radius:var(--r-book)}
 /* the checkbox itself: a button under the whole card, so the cover buttons sit beside it and not inside it */
 .vc-pick{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:inherit}
 .vc-pick:disabled{opacity:1}
 .vc-pick:focus-visible{outline-offset:-3px}
 .vc-body{position:relative;pointer-events:none}
 .vc-body .vc-file{pointer-events:auto}
-.vcard:hover{border-color:var(--btn-line)}
-.vcard.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.vcard:hover .vc-img{transform:translateY(-3px)}
+.vcard.sel .vc-img{box-shadow:0 0 0 3px var(--accent),var(--book-shadow)}
 /* dimmed, but what it says about itself ("Its folders are left out, see above") stays readable */
 .vcard.disabled{cursor:default}
 .vcard.disabled .vc-img,.vcard.disabled .vc-body>:not(.vc-state){opacity:.45}
-.vc-img{position:relative;aspect-ratio:2/3;background:var(--img)}
+.vc-img{position:relative;aspect-ratio:2/3;background:var(--img);border-radius:var(--r-book);overflow:hidden;box-shadow:var(--book-shadow);transition:transform var(--ease),box-shadow var(--ease)}
+.vc-img::after{content:"";position:absolute;inset:0;background:var(--spine);pointer-events:none}
 .vc-img::before{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;font-size:var(--fs-20);font-weight:700;color:var(--pico-muted-color)}
 .vcov{position:relative;width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .vcov.empty{display:grid;place-items:center;font-size:var(--fs-20);font-weight:700;color:var(--pico-muted-color);background:var(--img)}
@@ -87,7 +92,7 @@ body.adv .vol-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .vc-btn .ico{width:16px;height:16px}
 .vc-cov{right:6px}.vc-x{right:38px}
 .vcard:hover .vc-btn,.vc-btn:focus-visible{opacity:1}
-.vc-body{padding:var(--s2) var(--s3) var(--s3)}
+.vc-body{padding:var(--s3) 0 0}
 .vc-title{font-weight:600;font-size:var(--fs-14);line-height:1.3}
 .vc-state{font-size:var(--fs-12-5);color:var(--pico-muted-color);margin-top:.15rem;line-height:1.35}
 .vc-state.ok{color:var(--ok)}

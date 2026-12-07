@@ -1,12 +1,10 @@
-/* Narrow windows: the Activity column slides over, the rail shrinks to icons, the series header stacks.
-   Last, so it overrides the screens above. */
-@media (max-width:1240px){
-  .shell{grid-template-columns:var(--rail-w) minmax(0,1fr)}
-  .activity{position:fixed;right:0;top:0;bottom:0;width:var(--activity-w);max-width:92vw;z-index:20;transform:translateX(100%);transition:transform .2s;visibility:hidden}
-  .activity.open{transform:none;visibility:visible;box-shadow:var(--shadow)}
-  .activity-toggle{display:flex}
-  .close-btn{display:inline-grid}
-}
+/* Activity slides over from the right when you open it (at every width, so the pages get the whole window).
+   Narrow windows: the rail shrinks to icons, the series header stacks. Last, so it overrides the screens above. */
+.shell{grid-template-columns:var(--rail-w) minmax(0,1fr)}
+.activity{position:fixed;right:0;top:0;bottom:0;width:var(--activity-w);max-width:92vw;z-index:20;transform:translateX(100%);transition:transform .2s;visibility:hidden}
+.activity.open{transform:none;visibility:visible;box-shadow:var(--shadow)}
+.activity-toggle{display:flex}
+.close-btn{display:inline-grid}
 /* the sidebar's icon-only rail: automatic in narrow windows, or chosen with the button at the bottom of the sidebar */
 body.rail-min{--rail-w:60px}
 body.rail-min .rail{padding:var(--s3) var(--s2);align-items:center}
@@ -21,7 +19,7 @@ body.rail-min .navlist .badge,body.rail-min .activity-toggle .badge{position:abs
 body.rail-min .activity-toggle{position:relative;padding:0;width:40px;justify-content:center}
 body.rail-min .adv-switch{padding:0 4px;justify-content:center}
 body.rail-min .rail-foot{align-items:center;width:100%}
-.rail-toggle{display:flex;align-items:center;gap:var(--s3);width:100%;padding:0 .65rem;border:none;background:none;box-shadow:none;color:var(--pico-muted-color);font-size:var(--fs-s);border-radius:var(--r-m);cursor:pointer}
+.rail-toggle{display:flex;align-items:center;gap:var(--s3);width:100%;padding:0 .65rem;border:none;background:none;box-shadow:none;color:var(--pico-muted-color);font-size:var(--fs-13);border-radius:var(--r-m);cursor:pointer}
 .rail-toggle:hover{color:var(--text);background:var(--nav-hover)}
 .rail-toggle .ico{flex:none}
 body.rail-min .rail-toggle{justify-content:center;padding:0}
@@ -48,7 +46,9 @@ body.rail-min .rail-toggle .ico{transform:scaleX(-1)}
   .series-head img{width:150px}
 }
 @media (max-width:720px){
-  .series-head{flex-direction:column;gap:var(--s3)}
+  .hero-book{display:none}
+  .hero-title,.series-head h2{font-size:var(--fs-34)}
+  .series-head{flex-direction:column;align-items:flex-start;gap:var(--s3)}
   .series-head img{width:110px}
   .searchbar{flex-wrap:wrap}
   .searchbar select{width:100%}

@@ -57,6 +57,9 @@ function countChip() {
   const count = [single || !whole ? plural(single, "chapter") : "", whole ? plural(whole, "volume") : ""].filter(Boolean).join(" and ");
   return count + (local ? " on this computer" : S.offline ? " at the last check" : "");
 }
+// the cover, blurred, behind the top of the page: whichever picture the cover ends up showing
+$("#sCover").addEventListener("load", e => { $("#sBackdrop").src = e.target.src; $("#sBackdrop").classList.remove("hidden"); });
+$("#sCover").addEventListener("error", () => $("#sBackdrop").classList.add("hidden"));
 function renderSeriesHead() {
   const cov = $("#sCover");
   // the site's cover, else your own cover for volume 1, else the first page on disk, else nothing

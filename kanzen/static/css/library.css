@@ -1,18 +1,37 @@
-/* Library: cover cards and the list view. */
-.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--lib-card,160px),1fr));gap:var(--s4)}
+/* Library: the hero, book covers and the list view. */
+
+/* the hero: the series you're reading, big, with its cover blurred behind it (.backdrop, in base.css) */
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s6);min-height:var(--hero-h);padding:var(--s6) 0;margin-bottom:var(--s4)}
+.hero-body{max-width:560px;min-width:0}
+.hero-kicker{font-size:var(--fs-13);font-weight:600;color:var(--accent-text);margin:0 0 var(--s2)}
+.hero-title{font-family:var(--serif);font-size:var(--fs-48);font-weight:700;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0 0 var(--s3);overflow-wrap:anywhere}
+.hero-meta{font-size:var(--fs-15);color:var(--pico-muted-color);margin:0 0 var(--s5)}
+.hero-actions{display:flex;gap:var(--s3);flex-wrap:wrap}
+.hero-actions button{height:44px;padding:0 1.4rem;border-radius:var(--r-pill);font-size:var(--fs-15);font-weight:600}
+/* the hero's read button is the one filled button on the screen */
+.hero-actions .small-btn[data-readf]{--pico-background-color:var(--accent-fill);--pico-border-color:var(--accent-fill);--pico-color:var(--white)}
+.hero-actions .small-btn[data-readf]:is(:hover,:focus){--pico-background-color:var(--pico-primary-hover-background);--pico-border-color:var(--pico-primary-hover-background)}
+.hero-actions .hero-open{--pico-background-color:var(--white-a14);--pico-border-color:transparent}
+:root[data-theme=light] .hero-actions .hero-open{--pico-background-color:var(--black-a1f)}
+.hero-book{flex:none;width:200px;padding:0;border:none;background:none;box-shadow:none;border-radius:var(--r-book);cursor:pointer;margin-right:var(--s4)}
+.hero-book img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;object-position:top;border-radius:var(--r-book);box-shadow:var(--book-shadow)}
+.hero-book:hover img{transform:translateY(-3px)}
+.hero-book img{transition:transform var(--ease)}
+
+/* covers as books: no card around them, the words underneath */
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--lib-card,160px),1fr));gap:var(--s6) var(--s5)}
 #libSize{width:110px;flex:none;margin:0}
-.lcard{background:var(--pico-card-background-color);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;cursor:pointer;
-  transition:border-color var(--ease);display:flex;flex-direction:column}
-.lcard:hover{border-color:var(--btn-line)}
-.lcard:hover .lc-title{color:var(--pico-primary)}
+.lcard{cursor:pointer;display:flex;flex-direction:column;border-radius:var(--r-book)}
+.lcard:hover .lc-img{transform:translateY(-3px)}
 .jskip{color:var(--pico-muted-color)}
-.lc-img{position:relative;aspect-ratio:2/3;background:var(--img);flex:none}
+.lc-img{position:relative;aspect-ratio:2/3;background:var(--img);flex:none;border-radius:var(--r-book);overflow:hidden;box-shadow:var(--book-shadow);transition:transform var(--ease)}
 .lc-img img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.lc-img::after{content:"";position:absolute;inset:0;background:var(--spine);pointer-events:none}
 .noimg{display:grid;place-items:center;height:100%;font-size:var(--fs-42);font-weight:700;color:var(--pico-muted-color)}
 .lc-new{position:absolute;top:8px;right:8px;background:var(--accent-fill);color:var(--white);font-size:var(--fs-11);font-weight:700;padding:1px 8px;border-radius:999px;box-shadow:0 1px 4px var(--black-a55)}
 .lc-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--black-a66)}
 .lc-bar i{display:block;height:100%;background:var(--accent)}
-.lc-body{padding:var(--s3) var(--s3) var(--s3);display:flex;flex-direction:column;flex:1;min-width:0}
+.lc-body{padding:var(--s3) 0 0;display:flex;flex-direction:column;flex:1;min-width:0}
 .lc-title{font-weight:600;font-size:var(--fs-14);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color var(--ease)}
 .lc-meta{font-size:var(--fs-12);color:var(--pico-muted-color);margin-top:.15rem}
 .lc-author{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

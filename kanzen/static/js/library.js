@@ -51,8 +51,35 @@ function readButton(r, cls) {
   const say = cont ? (finishedLast(r) ? "Read the next chapter of" : `Continue ${r.reading.chapter} of`) : readCount(r) ? "Read again:" : "Read";
   return `<button type="button" class="small-btn ${cls} ${cont ? "" : "outline secondary"}" data-readf="${esc(r.folder)}" aria-label="${esc(`${say} ${r.title}`)}" title="${cont && !finishedLast(r) ? esc(`${r.reading.chapter}, page ${(+r.reading.page || 0) + 1}`) : ""}">${cont ? (finishedLast(r) ? "Read next chapter" : `Continue ${esc(r.reading.chapter)}`) : readCount(r) ? "Read again" : "Read"}</button>`;
 }
+// The hero at the top: the series you read last, if you're part-way through one, else the newest series.
+function heroSeries() {
+  const byRead = [...LIB].sort(SORTS.read), byAdded = [...LIB].sort(SORTS.added);
+  return byRead.find(isReading) || byAdded[0] || null;
+}
+function renderHero() {
+  const r = LIB.length ? heroSeries() : null;
+  $("#libHero").classList.toggle("hidden", !r);
+  if (!r) return;
+  const src = libCover(r), cont = isReading(r);
+  $("#libHero").dataset.folder = r.folder;
+  $("#heroKicker").textContent = cont ? "Continue reading" : "Newest in your library";
+  $("#heroTitle").textContent = r.title;
+  const where = cont && !finishedLast(r) ? `${r.reading.chapter}, page ${(+r.reading.page || 0) + 1}` : volsText(r.status || {});
+  $("#heroMeta").textContent = [r.authors, where].filter(Boolean).join(" \u00b7 ");
+  $("#heroActions").innerHTML = readButton(r, "hero-read") +
+    `<button type="button" class="outline secondary hero-open" data-hero="open">Open series</button>`;
+  for (const id of ["#heroBg", "#heroCover"]) { const im = $(id); im.classList.toggle("hidden", !src); if (src && im.getAttribute("src") !== src) im.src = src; }
+  $("#heroBook").setAttribute("aria-label", `Open ${r.title}`);
+  $("#heroBook").classList.toggle("hidden", !src);
+}
+$("#libHero").addEventListener("click", e => {
+  const read = e.target.closest("[data-readf]"), folder = $("#libHero").dataset.folder;
+  if (read) return Reader.open(read.dataset.readf, null, readerClosed);
+  if (e.target.closest("[data-hero=open], #heroBook")) openSeries({folder});
+});
 function renderLibrary() {
   if (!LIB) return;
+  renderHero();
   const f = $("#libFilter").value.trim().toLowerCase(), show = $("#libShow").value, list = store.get("lib-view", "grid") === "list";
   // authors, for the filter
   const authors = [...new Set(LIB.map(r => r.authors).filter(Boolean))].sort((a, b) => a.localeCompare(b));

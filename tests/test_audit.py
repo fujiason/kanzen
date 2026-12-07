@@ -1980,7 +1980,7 @@ def test_the_page_round_3_wording_and_roles():
     assert 'aria-expanded="false"' in html[html.index('id="rdList"'):html.index('id="rdList"') + 200]
     assert '$("#rdHelpClose").focus()' in reader and '"On this computer, ready to convert"' in js
     assert '"Skip setup" : "Close"' in js and "not covered by the volume list" in js
-    assert ".rd-ch.cur .nm,.rd-ch.cur .st{color:var(--gray-c8)}" in css and "--gray-c8:#c8c8c8" in css and "--pico-primary-hover-background:#2f5fd0" in css
+    assert ".rd-ch.cur .nm,.rd-ch.cur .st{color:var(--gray-c8)}" in css and "--gray-c8:#c8c8c8" in css and "--pico-primary-hover-background:#0a57d6" in css
     assert ".pill:hover{background:var(--soft2);color:var(--text)}" in css
 
 

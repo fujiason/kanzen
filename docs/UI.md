@@ -14,16 +14,16 @@ Styles load in this order (later files win when two rules match the same thing):
 |---|---|
 | `vendor/pico.min.css` | Pico CSS, the base look (MIT). Not edited. |
 | `css/tokens.css` | Every colour, font size, space, radius and shadow, for both themes. Loaded first. |
-| `css/base.css` | What every screen shares: Pico adjustments, buttons, the shell (rail, content, Activity column), page headers, toasts, the update bar. |
-| `css/activity.css` | The Activity column. |
+| `css/base.css` | What every screen shares: Pico adjustments, buttons, the shell (rail, content), the blurred cover behind the Library and series pages (`.backdrop`), page headers, toasts, the update bar. |
+| `css/activity.css` | The Activity panel. |
 | `css/search.css` | Search. |
-| `css/library.css` | Library: cover cards and the list view. |
+| `css/library.css` | Library: the hero, book covers and the list view. |
 | `css/series.css` | A series' page: header, run bar, volume cards, chapter and book tables. |
 | `css/convert.css` | Convert files. |
 | `css/settings.css` | Settings. |
 | `css/setup.css` | The first-run setup. |
 | `css/reader.css` | The reader. |
-| `css/narrow.css` | Narrow windows. Loaded last, so it overrides the screens. |
+| `css/narrow.css` | The Activity panel sliding over, and narrow windows. Loaded last, so it overrides the screens. |
 
 Scripts load in this order:
 
@@ -38,8 +38,8 @@ Scripts load in this order:
 | `js/series-volumes.js` | A series' page: the volume cards. |
 | `js/series-chapters.js` | A series' page: the chapters and books tables. |
 | `js/series-run.js` | A series' page: the run bar, and opening the reader. |
-| `js/activity.js` | The Activity column. |
-| `js/library.js` | Library: cards, list view, filters, sort. |
+| `js/activity.js` | The Activity panel. |
+| `js/library.js` | Library: the hero, covers, list view, filters, sort. |
 | `js/converter-options.js` | The converter's options, built from KCC's own option list. |
 | `js/settings.js` | Settings. |
 | `js/convert.js` | Convert files. |
@@ -60,11 +60,24 @@ The markup for every screen is in `index.html`, one `<section>` per screen. The 
 - **Fixed shades**, the same in both themes, named after their value: `--white`, `--black-abb` (black at
   alpha `bb`), `--gray-c8` (`#c8c8c8`), `--white-a1a`. They are used on covers, the reader and the toast.
   The reader is always dark and has its own: `--rd-bg`, `--rd-bar`, `--rd-line`.
-- **Sizes**: font sizes `--fs-11` … `--fs-42` (named in pixels), spaces `--s1` … `--s6`, radii `--r-s`,
-  `--r-m`, `--r-l`, button heights `--h-btn`, `--h-sm`, and `--shadow`.
+- **Sizes**: font sizes `--fs-11` … `--fs-48` (named in pixels), spaces `--s1` … `--s6`, radii `--r-s`,
+  `--r-m`, `--r-l`, `--r-book` (covers) and `--r-pill` (buttons), button heights `--h-btn`, `--h-sm`, and `--shadow`.
+- **The look**: `--serif` for page and series titles, `--book-shadow` and `--spine` for covers, `--hero-h`,
+  `--hero-fade` and `--hero-veil` for the blurred cover at the top of a page.
 
 The font sizes and fixed shades are the ones the app uses today, so nothing looked different when they were
 moved here. A redesign should bring them down to a short scale and theme names, here and only here.
+
+## The look
+
+A streaming app's home screen crossed with a bookshop app, kept to what Kanzen does:
+
+- **One big thing at the top.** The Library opens on the series you're reading (or the newest one): its
+  title large in the serif, its cover as a book on the right, and the same cover blurred across the top of
+  the window. A series' page opens the same way. Nothing else is added to fill the space.
+- **Covers are books**, not cards: a small radius, a shadow and a spine, with the title and author under them.
+- **One filled button per screen** (Read). Everything else is a quiet pill.
+- **Activity slides in** from the right when you open it, so the pages get the whole window.
 
 ## Rules
 

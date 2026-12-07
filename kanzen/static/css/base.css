@@ -12,14 +12,14 @@ body{margin:0;overflow:hidden}
 .st-ok{color:var(--ok)}.st-warn{color:var(--warn)}.st-bad{color:var(--bad)}
 code{font-size:var(--fs-12);padding:.1rem .3rem;border-radius:4px}
 h1,h2,h3{margin:0}
-h1,h2{font-size:var(--fs-26);font-weight:700;letter-spacing:-.01em;line-height:1.2}
+h1,h2{font-family:var(--serif);font-size:var(--fs-34);font-weight:700;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
 h3{font-size:var(--fs-16);font-weight:600}
 p{margin:0 0 var(--s3)}
 .ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #i-play path{fill:currentColor}
 
 /* buttons: Pico makes them full width with a bottom margin; in this app they sit in rows */
-button,[role=button]{width:auto;margin:0;font-size:var(--fs-14);padding:.45rem .9rem;border-radius:var(--r-m)}
+button,[role=button]{width:auto;margin:0;font-size:var(--fs-14);padding:.45rem .9rem;border-radius:var(--r-pill)}
 /* Pico gives [type=button] and [type=submit] a bottom margin, which pushes them off-centre in a row (the step pills) */
 :is([type=button],[type=submit],[type=reset]){margin-bottom:0}
 button{transition:background-color var(--ease),border-color var(--ease),color var(--ease)}
@@ -51,7 +51,7 @@ label.inline input{margin:0}
 .empty-state .row{justify-content:center;margin-top:var(--s4)}
 
 /* segmented control */
-.seg{display:inline-flex;width:auto;margin:0;border:1px solid var(--pico-form-element-border-color);border-radius:var(--r-m);overflow:hidden;flex:none}
+.seg{display:inline-flex;width:auto;margin:0;border:1px solid var(--pico-form-element-border-color);border-radius:var(--r-pill);overflow:hidden;flex:none}
 .seg button{border:none;border-radius:0;background:none;color:var(--pico-muted-color);padding:.4rem .6rem;display:grid;place-items:center;box-shadow:none}
 .seg button+button{border-left:1px solid var(--pico-form-element-border-color)}
 .seg button:hover{color:var(--text);background:var(--soft)}
@@ -67,8 +67,8 @@ body.adv .simple-only{display:none!important}
 
 /* ---------- shell ---------- */
 .shell{display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr) var(--activity-w);height:100vh}
-.rail{background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:var(--s4) var(--s3);min-height:0;overflow-y:auto}
-.content{overflow:auto;padding:var(--s5) var(--s6) 3rem;scrollbar-gutter:stable}
+.rail{background:var(--rail);display:flex;flex-direction:column;padding:var(--s4) var(--s3);min-height:0;overflow-y:auto}
+.content{overflow:auto;padding:var(--s5) var(--s6) 3rem;scrollbar-gutter:stable;position:relative;isolation:isolate}
 .tab{max-width:1200px;margin:0 auto}
 .activity{background:var(--rail);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .brand{display:flex;gap:var(--s3);align-items:center;margin-bottom:var(--s5);padding:var(--s1) .65rem 0;min-width:0}
@@ -85,7 +85,7 @@ body.adv .simple-only{display:none!important}
 .navlist a:hover{background:var(--nav-hover);color:var(--text)}
 .navlist a.active{background:var(--nav-on);color:var(--text);font-weight:600}
 .navlist a.active .ico{color:var(--pico-primary)}
-.rail-foot{margin-top:auto;padding-top:var(--s3);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.rail-foot{margin-top:auto;padding-top:var(--s3);display:flex;flex-direction:column;gap:2px}
 .rail-foot>*{min-height:34px}
 .adv-switch{font-size:var(--fs-13);display:flex;align-items:center;gap:var(--s3);margin:0;padding:0 .65rem;color:var(--pico-muted-color);cursor:pointer;border-radius:var(--r-m)}
 .adv-switch:hover{color:var(--text)}
@@ -100,12 +100,18 @@ body.adv .simple-only{display:none!important}
 .pill.bad{color:var(--bad)}.pill.bad::before{background:var(--bad)}
 .badge{background:var(--accent-fill);color:var(--white);border-radius:10px;padding:0 .45rem;font-size:var(--fs-11);line-height:1.6;margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
 
+/* a cover, large and blurred, behind the top of the Library and a series' page. It is placed against the
+   scrolling area, so it reaches the window's edges at any width, and fades into the page. */
+.backdrop{position:absolute;top:0;left:0;right:0;height:calc(var(--hero-h) + var(--s6) * 2);z-index:-1;overflow:hidden;pointer-events:none}
+.backdrop img{width:100%;height:100%;object-fit:cover;object-position:center 20%;filter:blur(36px) saturate(1.25);transform:scale(1.25);opacity:.7}
+.backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--hero-fade) 0,var(--hero-veil) 40%,transparent 75%),linear-gradient(0deg,var(--hero-fade) 0,transparent 60%)}
+
 /* page header and toolbar, shared by every screen */
-.page-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s3) var(--s4);flex-wrap:wrap;margin-bottom:var(--s5)}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s3) var(--s4);flex-wrap:wrap;margin-bottom:var(--s5)}
 .page-head p{margin:var(--s1) 0 0}
 .page-actions{display:flex;gap:var(--s2);flex-wrap:wrap}
 .toolbar{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;margin-bottom:var(--s4)}
-.toolbar :is(input,select){height:var(--h-btn);margin:0;font-size:var(--fs-14);border-radius:var(--r-m)}
+.toolbar :is(input,select){height:var(--h-btn);margin:0;font-size:var(--fs-14);border-radius:var(--r-pill)}
 .toolbar input[type=search]{flex:1 1 220px;max-width:340px;padding:0 .7rem 0 2.2rem;background-position:center left .75rem}
 .toolbar select{width:auto;flex:0 1 auto;padding:0 2rem 0 .75rem}
 .toolbar .seg{margin-left:auto;height:var(--h-btn)}

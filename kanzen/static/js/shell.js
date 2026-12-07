@@ -88,18 +88,16 @@ function showTab(name) {
 const onTab = name => !$("#tab-" + name).classList.contains("hidden");
 $$(".navlist a").forEach(b => b.onclick = e => { e.preventDefault(); showTab(b.dataset.tab); });
 $("#kccPill").onclick = () => showTab("settings");
-// Activity is a column in a wide window and a drawer over the page in a narrow one
-const drawerMode = () => matchMedia("(max-width:1240px)").matches;
+// Activity is a drawer over the page at every width: the pages get the whole window
+const drawerMode = () => true;
 function setActivity(open, refocus) {
   $("#activity").classList.toggle("open", open);
   $("#activityToggle").setAttribute("aria-expanded", String(open));
   if (!open && refocus && drawerMode()) $("#activityToggle").focus();
 }
-// Started work never opens it by itself. In a wide window Activity is always there, and marking it open
-// would make it slide over the page after the window is made narrower; as a drawer it would cover what
-// you were doing. The badge on its button counts either way.
+// Started work never opens it by itself: as a drawer it would cover what you were doing. The badge on its
+// button counts what's running.
 const openActivity = () => {};
-matchMedia("(max-width:1240px)").addEventListener("change", () => setActivity(false));
 $("#activityToggle").onclick = () => setActivity(!$("#activity").classList.contains("open"));
 $("#activityClose").onclick = () => setActivity(false, true);
 document.addEventListener("keydown", e => {

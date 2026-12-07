@@ -107,6 +107,17 @@
 
     <!-- LIBRARY -->
     <section id="tab-library" class="tab hidden">
+      <!-- the series you're reading (or the newest one), big, with its cover behind it -->
+      <div id="libHero" class="hero hidden">
+        <div class="backdrop" aria-hidden="true"><img id="heroBg" alt=""></div>
+        <div class="hero-body">
+          <p class="hero-kicker" id="heroKicker"></p>
+          <h1 class="hero-title" id="heroTitle"></h1>
+          <p class="hero-meta" id="heroMeta"></p>
+          <div class="hero-actions" id="heroActions"></div>
+        </div>
+        <button type="button" class="hero-book" id="heroBook" aria-label=""><img id="heroCover" alt=""></button>
+      </div>
       <header class="page-head">
         <div>
           <h2>Library</h2>
@@ -152,6 +163,7 @@
       <a href="#" id="seriesBack" class="back-link"><svg class="ico"><use href="#i-prev"/></svg><span id="seriesBackText">Library</span></a>
       <div id="seriesLoading" class="loading" aria-busy="true">Loading…</div>
       <div id="seriesBody" class="hidden">
+        <div class="backdrop series-backdrop" aria-hidden="true"><img id="sBackdrop" alt=""></div>
 
         <div class="series-head">
           <img id="sCover" alt="">
