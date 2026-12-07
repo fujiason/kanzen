@@ -4,7 +4,8 @@ Kanzen keeps your manga in order, turns it into books for your e-reader, and let
 
 **Choose a series and your e-reader, then press one button. You get a shelf of Kindle-ready volumes with sensible names, and you can read them in the app without an internet connection.**
 
-<p align="center"><img src="docs/demo.gif" alt="Searching for a series, choosing volumes, and getting finished Kindle books in the library" width="820"></p>
+<p align="center"><img src="docs/demo.gif" alt="The library opening on a series, making its first volume into a Kindle book, reading it two pages at a time, and the library offering to continue where you stopped" width="800"></p>
+<p align="center"><sub>The manga in the demo is <i>Give My Regards to Black Jack</i> by SHUHO SATO, which its author lets anyone reuse (<a href="https://densho810.com/free/">terms</a>).</sub></p>
 
 - **Library**: see every series in your manga folder at a glance: which ones are complete, which have gaps, and which have new chapters.
 - **Convert**: Kanzen sorts chapters into volumes, converts them for your e-reader with the built-in
