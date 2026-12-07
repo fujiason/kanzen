@@ -37,7 +37,7 @@ injection and is itself a high-severity finding.
   `can_open` against the right root, or that checks before `resolve()` (symlinks, `..`, junctions,
   `\\?\` and UNC paths, other drives).
 - Site data used in a file name without sanitising (separators, `..`, reserved names, trailing dots) or
-  inserted into HTML without escaping (`esc()` in `app.js`; never `innerHTML` with raw site text).
+  inserted into HTML without escaping (`esc()` in `js/core.js`; never `innerHTML` with raw site text).
 - Archive extraction (`zipfile`, `tarfile`, `tar -xf`) without per-member containment checks.
 - `subprocess` with `shell=True`, string-built commands, or arguments from site data that could be read
   as options (a value starting with `-`). `os.startfile`/`explorer` on anything that could be an

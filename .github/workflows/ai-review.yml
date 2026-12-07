@@ -70,12 +70,13 @@ env:
   # MANUAL_PATHS are inside them but always manual.
   # Deliberately narrow: the server, library, converter, sources, network, updater and the page's shared
   # helpers are never AI-approvable, whatever the diff looks like.
-  ALLOWED_PATHS: 'kanzen/volumes.py kanzen/static/app.js kanzen/static/reader.js kanzen/static/app.css tests/ docs/'
+  ALLOWED_PATHS: 'kanzen/volumes.py kanzen/static/js/ kanzen/static/css/ tests/ docs/'
   # PR files under TREE_PATHS are written into the reviewer's working tree (as data) so it can read them in
   # context, whether or not the AI may approve them.
   TREE_PATHS: 'kanzen/ tests/ docs/ README.md'
-  # (compared case-insensitively; any conftest.py at any depth is owner-only too)
-  MANUAL_PATHS: 'docs/daily-session.md docs/MAINTAINING.md tests/conftest.py tests/test_security.py tests/test_audit.py'
+  # (compared case-insensitively; any conftest.py at any depth is owner-only too). js/core.js holds the page's
+  # token handling and API calls, and js/theme.js runs before the page's other scripts.
+  MANUAL_PATHS: 'kanzen/static/js/core.js kanzen/static/js/theme.js docs/daily-session.md docs/MAINTAINING.md tests/conftest.py tests/test_security.py tests/test_audit.py'
   # A changed (+/-) line under SCAN_PATHS matching this makes the PR manual: the 127.0.0.1 server's guard
   # (Host/Origin/token, CSP, allowed roots), path containment, opening/revealing files, subprocesses and
   # other ways to run code, deletes/moves/replaces, the proxy setting, the updater and checksums.
@@ -480,7 +481,8 @@ jobs:
 
             Your working directory is the repository as it looks with this pull request applied, limited to
             kanzen/, tests/, docs/ and README.md, so you can read changed files in context (only kanzen/volumes.py,
-            the page's app.js, reader.js and app.css, tests/ and docs/ can be approved without the owner, and the
+            the page's screen scripts and styles in kanzen/static/js/ and kanzen/static/css/ (except js/core.js and
+            js/theme.js), tests/ and docs/ can be approved without the owner, and the
             workflow enforces that, not you). Changes elsewhere appear only in
             the diff. Use Read, Grep and Glob to see how the changed code is used. The PR's title, description
             and diff are in the user message.
