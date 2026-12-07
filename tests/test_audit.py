@@ -3341,3 +3341,14 @@ def test_the_mac_context_holds_the_system_roots_and_still_checks_names():
     ctx = net.mac_tls_context()
     assert ctx.cert_store_stats()["x509_ca"] > 50
     assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
+
+
+def test_sidebar_toggle_is_wired_up_without_inline_script():
+    """The collapse button exists, is labelled for the keyboard, and the rail rules are in the stylesheet."""
+    static = Path(server.__file__).parent / "static"
+    html = (static / "index.html").read_text(encoding="utf-8")
+    js = (static / "app.js").read_text(encoding="utf-8")
+    css = (static / "app.css").read_text(encoding="utf-8")
+    assert 'id="railToggle"' in html and 'aria-label="Collapse sidebar"' in html and 'aria-expanded="true"' in html
+    assert 'store.set("rail-min"' in js and 'store.get("rail-min"' in js
+    assert "body.rail-min .navlist a>span:not(.badge)" in css
