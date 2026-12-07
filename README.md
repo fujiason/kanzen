@@ -1,6 +1,6 @@
 # Kanzen
 
-Kanzen keeps your manga in order, turns it into books for your e-reader, and lets you read it on your computer. It runs on Windows and macOS.
+Kanzen keeps your manga in order, turns it into books for your e-reader, and lets you read it on your computer. It runs on Windows and macOS, and on Linux from source.
 
 **Choose a series and your e-reader, then press one button. You get a shelf of Kindle-ready volumes with sensible names, and you can read them in the app without an internet connection.**
 
@@ -74,6 +74,15 @@ Good to know:
 - **Adding books**: use **Add files** or **Add folder**. Dropping files onto the window doesn't work on a Mac yet.
 - **Uninstalling**: drag Kanzen from Applications to the Trash. Your settings and your library are left alone.
 
+### On Linux
+
+There's no download for Linux yet: run Kanzen from source, or build it yourself (see [On Linux](#on-linux-1)
+under Building). It has been written for Linux but not yet tried on many desktops, so please
+[report](https://github.com/fujiason/kanzen/issues) what doesn't work.
+
+- **Adding books**: use **Add files** or **Add folder**. Dropping files onto the window doesn't work on Linux yet.
+- **Updates**: a Linux copy doesn't look for or install updates. Pull the source again, or rebuild.
+
 ### Updates
 
 The app looks on GitHub when it starts and every few hours. When there is a newer version, a bar offers
@@ -136,8 +145,8 @@ Search and downloads use connectors for Weeb Central, MangaPill and MangaDex (`k
 
 ## Where things are
 
-- **Settings**: `%APPDATA%\Kanzen\` on Windows, `~/Library/Application Support/Kanzen/` on a Mac
-  (`settings.json`, your reading positions, cached covers). In Finder, **Go > Go to Folder** and paste the path.
+- **Settings**: `%APPDATA%\Kanzen\` on Windows, `~/Library/Application Support/Kanzen/` on a Mac,
+  `~/.config/kanzen/` on Linux (`settings.json`, your reading positions, cached covers). In Finder, **Go > Go to Folder** and paste the path.
 - **Library**: the folder you choose in the setup. If HakuNeko is installed, its download folder is suggested. Each series folder holds `Chapter N` folders, `Volume N` folders, the finished books and a `series.json` with that series' settings.
 - Only one copy runs at a time. Opening the app again brings the open window forward.
 - Earlier private versions had another name. On its first start Kanzen copies their settings, reading positions and covers into `%APPDATA%\Kanzen\` and leaves the old folder as it was.
@@ -192,6 +201,39 @@ from [python.org](https://www.python.org/downloads/macos/): Homebrew's Python ma
 the macOS it was built on, and the build stops if that happens. The app is signed ad hoc (no Apple developer
 certificate), so Gatekeeper asks once, as described in [On a Mac](#on-a-mac). To run from source on a Mac,
 use `python3.13 -m venv .venv`, `source .venv/bin/activate`, then the same commands as above.
+
+### On Linux
+
+The window needs GTK and WebKitGTK from your system's packages; without them Kanzen opens in your web
+browser instead. To convert `.cbr` and `.cb7` files, also install bsdtar.
+
+| | Debian, Ubuntu | Fedora |
+|---|---|---|
+| Python | `python3.13 python3.13-venv python3.13-dev` | `python3.13 python3.13-devel` |
+| Window | `libgirepository-2.0-dev libcairo2-dev pkg-config gir1.2-webkit2-4.1` | `gobject-introspection-devel cairo-gobject-devel pkgconf webkit2gtk4.1` |
+| `.cbr` and `.cb7` | `libarchive-tools` | `bsdtar` |
+
+To run from source:
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt -c requirements-lock.txt "PyGObject>=3.50,<4"
+python Kanzen.pyw
+```
+
+`build_linux.sh` builds `dist/Kanzen/Kanzen` and `dist/Kanzen-<version>-linux-<arch>.tar.gz`. A build runs on
+Linux versions as new as the one it was built on, or newer. To add it to your applications menu, put this in
+`~/.local/share/applications/kanzen.desktop`, with the paths changed to where you unpacked it:
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=Kanzen
+Exec=/home/you/Kanzen/Kanzen
+Icon=/home/you/Kanzen/icon.png
+Categories=Graphics;Viewer;
+```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how changes are reviewed.
 

@@ -1,5 +1,5 @@
-# PyInstaller build recipe for Kanzen (Windows .exe folder, macOS .app).
-# Run through build_windows.bat / build_mac.sh, or:  pyinstaller packaging/Kanzen.spec
+# PyInstaller build recipe for Kanzen (Windows .exe folder, macOS .app, Linux folder).
+# Run through build_windows.bat / build_mac.sh / build_linux.sh, or:  pyinstaller packaging/Kanzen.spec
 import os
 import sys
 
@@ -10,6 +10,7 @@ KCC = os.path.join(ROOT, "vendor", "kcc")
 sys.path[:0] = [ROOT, KCC]
 ICONS = os.path.join(SPECPATH, "build")
 MAC = sys.platform == "darwin"
+LINUX = sys.platform.startswith("linux")
 import re
 _PATHS = open(os.path.join(ROOT, "kanzen", "paths.py"), encoding="utf-8").read()
 VERSION = re.search(r'^VERSION = "([^"]+)"', _PATHS, re.M)[1]
@@ -40,7 +41,7 @@ exe = EXE(
     exclude_binaries=True,
     name=APP_NAME,
     console=False,                      # a windowed app; KCC's output goes to a log file instead
-    icon=os.path.join(ICONS, "icon.icns" if MAC else "icon.ico"),
+    icon=None if LINUX else os.path.join(ICONS, "icon.icns" if MAC else "icon.ico"),   # Linux: the .desktop file has it
     argv_emulation=False,
     target_arch="arm64" if MAC else None,      # Apple Silicon Macs (M1 and later)
 )

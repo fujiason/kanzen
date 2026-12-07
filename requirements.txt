@@ -1,5 +1,6 @@
 # Kanzen runtime libraries.
-# Window: pywebview (Edge WebView2 on Windows, WebKit on macOS).
+# Window: pywebview (Edge WebView2 on Windows, WebKit on macOS, WebKitGTK on Linux through PyGObject,
+# which comes from the system's packages: see the README).
 pywebview>=5.3
 # Kindle Comic Converter (vendor/kcc) command-line converter. KCC's GUI-only PySide6/raven are not needed.
 Pillow>=11.3.0
