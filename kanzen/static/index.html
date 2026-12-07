@@ -20,6 +20,7 @@
     <symbol id="i-convert" viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
     <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+    <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9.5 5v14M16 10l-2 2 2 2"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
@@ -41,7 +42,7 @@
 <div class="shell">
 
   <!-- ============ SIDEBAR ============ -->
-  <nav class="rail" aria-label="Main">
+  <nav class="rail" id="railNav" aria-label="Main">
     <div class="brand">
       <!-- the app icon (packaging/make_icons.py draws the same picture): three books on a shelf -->
       <svg class="logo" viewBox="40 40 944 944" aria-hidden="true">
@@ -62,6 +63,7 @@
     </ul>
     <div class="rail-foot">
       <button class="outline secondary activity-toggle" id="activityToggle" title="Activity" aria-label="Activity" aria-controls="activity" aria-expanded="false"><svg class="ico"><use href="#i-activity"/></svg><span>Activity</span><span id="activityBadge" class="badge hidden">0</span></button>
+      <button type="button" class="rail-toggle" id="railToggle" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="railNav"><svg class="ico"><use href="#i-sidebar"/></svg><span>Collapse sidebar</span></button>
       <label class="adv-switch" title="Show every option: volume maps, steps, all converter options and book info">
         <input type="checkbox" role="switch" id="advToggle" aria-label="Advanced view"> <span>Advanced view</span></label>
       <button type="button" id="kccPill" class="pill" title="Kindle Comic Converter">Converter</button>

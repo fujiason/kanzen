@@ -576,11 +576,32 @@ kbd{font:12px var(--mono);background:#2c2c2c;color:#eee;border:1px solid #444;bo
   .activity-toggle{display:flex}
   .close-btn{display:inline-grid}
 }
+/* the sidebar's icon-only rail: automatic in narrow windows, or chosen with the button at the bottom of the sidebar */
+body.rail-min{--rail-w:60px}
+body.rail-min .rail{padding:var(--s3) var(--s2);align-items:center}
+body.rail-min .brand{padding:0;margin-bottom:var(--s4)}
+body.rail-min .brand-text,body.rail-min .navlist a>span:not(.badge),body.rail-min .adv-switch span,body.rail-min .activity-toggle>span:not(.badge),body.rail-min .rail-toggle span{display:none}
+body.rail-min .pill{font-size:0;line-height:0;padding:0;width:34px;height:34px;justify-content:center;border-radius:50%}       /* the words go, the dot stays */
+body.rail-min .pill::before,body.rail-min .pill.ok::before{content:"";display:block;width:9px;height:9px;border-radius:50%;margin:0;background:var(--pico-muted-color)}
+body.rail-min .pill.ok::before{background:var(--ok)}body.rail-min .pill.bad::before{background:var(--bad)}
+body.rail-min .rail .navlist a{justify-content:center;padding:.6rem;position:relative}
+body.rail-min .navlist{width:100%}
+body.rail-min .navlist .badge,body.rail-min .activity-toggle .badge{position:absolute;top:2px;right:2px;margin:0}
+body.rail-min .activity-toggle{position:relative;padding:0;width:40px;justify-content:center}
+body.rail-min .adv-switch{padding:0 4px;justify-content:center}
+body.rail-min .rail-foot{align-items:center;width:100%}
+.rail-toggle{display:flex;align-items:center;gap:var(--s3);width:100%;padding:0 .65rem;border:none;background:none;box-shadow:none;color:var(--pico-muted-color);font-size:var(--fs-s);border-radius:var(--r-m);cursor:pointer}
+.rail-toggle:hover{color:var(--text);background:var(--nav-hover)}
+.rail-toggle .ico{flex:none}
+body.rail-min .rail-toggle{justify-content:center;padding:0}
+body.rail-min .rail-toggle .ico{transform:scaleX(-1)}
+@media (max-width:1040px){.rail-toggle{display:none}}
+
 @media (max-width:1040px){
   :root{--rail-w:60px}
   .rail{padding:var(--s3) var(--s2);align-items:center}
   .brand{padding:0;margin-bottom:var(--s4)}
-  .brand-text,.navlist a>span:not(.badge),.adv-switch span,.activity-toggle>span:not(.badge){display:none}
+  .brand-text,.navlist a>span:not(.badge),.adv-switch span,.activity-toggle>span:not(.badge),.rail-toggle span{display:none}
   .pill{font-size:0;line-height:0;padding:0;width:34px;height:34px;justify-content:center;border-radius:50%}       /* the words go, the dot stays */
   .pill::before,.pill.ok::before{content:"";display:block;width:9px;height:9px;border-radius:50%;margin:0;background:var(--pico-muted-color)}
   .pill.ok::before{background:var(--ok)}.pill.bad::before{background:var(--bad)}
