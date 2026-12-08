@@ -79,7 +79,7 @@ def test_the_page_does_not_carry_the_token_and_cannot_be_embedded(app):
         assert r.headers["X-Frame-Options"] == "DENY" and r.headers["Cross-Origin-Resource-Policy"] == "same-origin"
         assert r.headers["X-Content-Type-Options"] == "nosniff" and not r.headers.get("Access-Control-Allow-Origin")
     assert server.TOKEN not in html and "%APP_" not in html and paths.APP_NAME in html
-    with urllib.request.urlopen(url + "app.js") as r:
+    with urllib.request.urlopen(url + "js/core.js") as r:
         assert server.TOKEN not in r.read().decode()
 
 

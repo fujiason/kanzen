@@ -1,0 +1,22 @@
+/* Settings. */
+.settings{max-width:860px}
+.settings article>header{padding-top:var(--s3);padding-bottom:var(--s3)}
+.settings fieldset{margin:var(--s4) 0 0}
+.settings fieldset label{margin-bottom:var(--s2)}
+.settings article>label{margin-top:var(--s3);display:block}
+.settings article>label:first-of-type{margin-top:0}
+.kcc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--s3) var(--s4);align-items:end}
+.kcc-bools{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s1) var(--s4);margin-top:var(--s3)}
+.kgroup{border:1px solid var(--line);border-radius:var(--r-m);padding:var(--s3) var(--s4) var(--s4);margin-bottom:var(--s4)}
+.kgroup legend{font-weight:600;font-size:var(--fs-14);padding:0 var(--s2)}
+.kopt{font-size:var(--fs-13-5);margin:0}
+.kopt select,.kopt input:not([type=checkbox]){font-size:var(--fs-14)}
+.kbool{display:flex;align-items:center;gap:var(--s2);margin:.2rem 0}
+.kbool input{margin:0;flex:none}
+#kccSimple .kbool{padding-bottom:.55rem}
+
+dialog article{max-width:min(960px,92vw);width:100%;margin:0}
+dialog article.narrow{max-width:min(520px,92vw)}
+dialog pre{max-height:65vh;overflow:auto;font:var(--fs-12)/1.5 var(--mono);white-space:pre-wrap;padding:var(--s3);margin:0;overflow-wrap:anywhere}
+dialog article>footer{display:flex;gap:var(--s2);align-items:center;border-top:1px solid var(--line)}
+dialog textarea{font-family:var(--mono);font-size:var(--fs-13)}

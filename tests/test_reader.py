@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from kanzen import library, server
+import page_files
 from test_server import call, status_of
 
 STATIC = Path(server.__file__).parent / "static"
@@ -84,18 +85,18 @@ def test_scripts_only_use_elements_that_exist():
     """A renamed id in the markup would only show up as a dead button; catch it here."""
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     ids = set(re.findall(r'\bid="([\w-]+)"', html))
-    for name in ("core.js", "reader.js", "app.js"):
-        assert f'<script src="{name}"></script>' in html
+    ids |= set(re.findall(r'\bid="([\w-]+)"', page_files.app_js() + page_files.read("js/reader.js")))   # and the ones a script makes
+    for name in page_files.scripts():
         js = (STATIC / name).read_text(encoding="utf-8")
-        used = set(re.findall(r'\$\("#([\w-]+)"\)', js)) - set(re.findall(r'\bid="([\w-]+)"', js))   # minus the ones it makes
+        used = set(re.findall(r'\$\("#([\w-]+)"\)', js))
         assert used <= ids, f"{name} uses ids missing from index.html: {sorted(used - ids)}"
     symbols = set(re.findall(r'<symbol id="i-([\w-]+)"', html))
-    for name in ("reader.js", "app.js"):
+    for name in page_files.scripts():
         js = (STATIC / name).read_text(encoding="utf-8")
         assert set(re.findall(r'\bicon\("([\w-]+)"\)', js)) <= symbols
 
 
 def test_the_page_and_its_scripts_are_served(app):
     url, _ = app
-    for path in ("", "core.js", "reader.js", "app.js", "app.css"):
+    for path in [""] + page_files.scripts() + page_files.styles():
         assert status_of(url, path, token=False) == 200

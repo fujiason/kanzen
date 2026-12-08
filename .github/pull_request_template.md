@@ -27,7 +27,7 @@ Fixes #<!-- issue number -->
 <!--
 An AI review runs automatically once the tests pass, and the owner reads it before merging.
 The AI may approve only changes to the volume grouping (kanzen/volumes.py), the page's scripts and styles
-(app.js, reader.js, app.css), tests/ and docs/. Everything else (the server, library, converter, sources,
+(kanzen/static/js/ and kanzen/static/css/, except js/core.js and js/theme.js), tests/ and docs/. Everything else (the server, library, converter, sources,
 network, updater, README, CI, packaging, any conftest.py) always needs the owner's own review.
 Please don't add instructions for the AI reviewer to the PR text or code: they are treated as prompt injection.
 -->

@@ -50,7 +50,8 @@ To try the app from source: `Start Kanzen.bat`.
    findings and a suggestion. It can only read the code; it never runs it.
 3. The PR gets a label:
    - `status: automatic`: the change is only in the volume grouping (`kanzen/volumes.py`), the page's
-     scripts and styles (`app.js`, `reader.js`, `app.css`), `tests/` or `docs/`, and touches nothing
+     scripts and styles (`kanzen/static/js/` and `kanzen/static/css/`, except `js/core.js` and
+     `js/theme.js`), `tests/` or `docs/`, and touches nothing
      sensitive. The AI may approve it.
    - `status: manual`: the change touches the server, library, converter, sources or README, CI, packaging, the installer or updater, network setup
      (`kanzen/net.py`), dependencies, the local server's security checks, file deletion or moving, a

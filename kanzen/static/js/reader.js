@@ -1,7 +1,7 @@
 "use strict";
 /* The reader. It only uses files on disk (no internet), remembers the page you stopped on and how each
    series is set up, and reads in three layouts: a long strip, one page, or two pages side by side.
-   Uses the helpers in core.js; app.js opens it with Reader.open(folder, chapterName). */
+   Uses the helpers in core.js; js/library.js and the series page open it with Reader.open(folder, chapterName). */
 const Reader = (() => {
   const root = $("#reader"), body = $("#rdBody");
   const R = {
@@ -108,7 +108,7 @@ const Reader = (() => {
     saved.then(() => done && done(folder, R.progress)).catch(() => {}).then(refocus);
   }
 
-  // the width of the reading area without its scrollbar, for "Fit width" in the page modes (see app.css)
+  // the width of the reading area without its scrollbar, for "Fit width" in the page modes (see css/reader.css)
   const measure = () => { if (body.clientWidth) root.style.setProperty("--rd-w", body.clientWidth + "px"); };
   new ResizeObserver(measure).observe(body);
 

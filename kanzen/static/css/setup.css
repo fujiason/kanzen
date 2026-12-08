@@ -1,0 +1,22 @@
+/* The first-run setup. */
+.setup article{max-width:min(600px,94vw)}
+.setup-top{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}
+.setup-steps{list-style:none;display:flex;gap:var(--s2);padding:0;margin:var(--s3) 0 0;counter-reset:step}
+.setup-steps li{list-style:none;flex:1;margin:0;padding-top:var(--s2);border-top:3px solid var(--soft2);font-size:var(--fs-13);color:var(--pico-muted-color);counter-increment:step}
+.setup-steps li::before{content:counter(step) ". "}
+.setup-steps li.on{border-color:var(--accent);color:var(--text);font-weight:600}
+.setup-steps li.done{border-color:var(--accent)}
+.setup-step{min-height:min(390px,52vh)}           /* as tall as the tallest step, so the buttons stay put */
+.setup-step h3{margin-bottom:var(--s1)}
+.setup-suggest{display:flex;flex-direction:column;gap:var(--s2);margin-bottom:var(--s4)}
+.setup-suggest button,.setup-names label{display:flex;align-items:center;gap:var(--s3);text-align:left;width:100%;background:none;border:1px solid var(--pico-form-element-border-color);
+  border-radius:var(--r-m);padding:var(--s3);color:var(--text);box-shadow:none;margin:0;cursor:pointer}
+.setup-suggest button:hover,.setup-names label:hover{border-color:var(--pico-primary);background:var(--hover)}
+.setup-suggest button[aria-pressed=true],.setup-names label:has(input:checked){border-color:var(--accent);background:var(--active)}
+.setup-suggest b,.setup-names b{display:block;font-size:var(--fs-14)}
+.setup-suggest small,.setup-names small{display:block;color:var(--pico-muted-color);font-size:var(--fs-12);overflow-wrap:anywhere}
+.setup-suggest .ico{color:var(--pico-muted-color)}
+.setup-names{display:flex;flex-direction:column;gap:var(--s2);margin-bottom:var(--s4)}
+.setup-names input{margin:0;flex:none}
+.setup-names small{font-family:var(--mono)}
+.setup .switch-row{padding:var(--s3) 0 0}

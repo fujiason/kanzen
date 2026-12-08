@@ -1,0 +1,59 @@
+/* Design tokens: every colour, size, space, radius and shadow the app uses, in one place.
+   The other style files use only var(--…) from here (tests/test_ui_structure.py checks it). See docs/UI.md. */
+:root{
+  --pico-font-size:15px;--pico-line-height:1.5;--pico-spacing:1rem;
+  --pico-form-element-spacing-vertical:.45rem;--pico-form-element-spacing-horizontal:.7rem;
+  --pico-border-radius:8px;
+  --r-s:6px;--r-m:8px;--r-l:12px;
+  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2rem;
+  --fs-11:11px;--fs-11-5:11.5px;--fs-12:12px;--fs-12-5:12.5px;--fs-13:13px;--fs-13-5:13.5px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-20:20px;--fs-26:26px;--fs-28:28px;--fs-42:42px;
+  --h-btn:36px;--h-sm:30px;--ease:.15s ease;
+  --mono:Consolas,"SF Mono",Menlo,monospace;
+  --rail-w:216px;--activity-w:320px;
+  /* the same in both themes: fixed shades used on covers, the reader and the toast */
+  --black-a1f:#0000001f;--black-a55:#0005;--black-a66:#0006;--black-a77:#0007;--black-aaa:#000a;
+  --black-abb:#000b;--black-acc:#000c;--c-4cc38a:#4cc38a;--gray-11:#111;--gray-14:#141414;--gray-16:#161616;
+  --gray-1b:#1b1b1b;--gray-1e:#1e1e1e;--gray-1f-aee:#1f1f1fee;--gray-22:#222;--gray-2c:#2c2c2c;
+  --gray-3a:#3a3a3a;--gray-44:#444;--gray-4a:#4a4a4a;--gray-66:#666;--gray-8f:#8f8f8f;--gray-9a:#9a9a9a;
+  --gray-a8:#a8a8a8;--gray-b5:#b5b5b5;--gray-bd:#bdbdbd;--gray-c4:#c4c4c4;--gray-c8:#c8c8c8;--gray-cf:#cfcfcf;
+  --gray-d0:#d0d0d0;--gray-d6:#d6d6d6;--gray-e0:#e0e0e0;--gray-e8:#e8e8e8;--gray-ee:#eee;--gray-f2:#f2f2f2;
+  --white:#fff;--white-a08:#ffffff08;--white-a14:#ffffff14;--white-a1a:#ffffff1a;--white-a1f:#ffffff1f;
+  --white-a99:#fff9;--white-abb:#fffb;
+  /* the reader is always dark, whatever the theme */
+  --rd-bg:#000;--rd-bar:#161616f2;--rd-line:#333;
+}
+:root[data-theme=dark]{
+  --pico-background-color:#151515;
+  --pico-color:#e6e6e6;--text:#e6e6e6;--pico-muted-color:#9a9a9a;
+  --pico-h1-color:#f2f2f2;--pico-h2-color:#f2f2f2;--pico-h3-color:#ededed;
+  --pico-card-background-color:#1d1d1d;--pico-card-sectioning-background-color:#1d1d1d;
+  --pico-card-border-color:#2c2c2c;--pico-muted-border-color:#2c2c2c;
+  --pico-form-element-background-color:#191919;--pico-form-element-border-color:#343434;
+  --pico-primary:#7aa7ff;--pico-primary-background:#3d6fe0;--pico-primary-hover-background:#2f5fd0;
+  --pico-primary-border:#3d6fe0;--pico-primary-hover-border:#2f5fd0;--pico-primary-inverse:#fff;
+  --pico-primary-focus:#7aa7ff66;--pico-primary-underline:#7aa7ff66;
+  --pico-secondary-background:#3a3a3a;--pico-secondary-border:#3a3a3a;--pico-secondary-hover-background:#474747;
+  --pico-secondary-hover-border:#474747;--pico-secondary:#b9b9b9;--pico-secondary-hover:#e6e6e6;
+  --rail:#101010;--line:#2c2c2c;--soft:#242424;--soft2:#303030;--hover:#1f1f1f;--active:#262b36;
+  --float:#0008;--btn-line:#3c3c3c;--nav-on:#ffffff14;--nav-hover:#ffffff0b;--accent-soft:#3d6fe02e;--accent-text:#9dbcff;
+  --accent:#4c7df0;--accent-fill:#3d6fe0;--ok:#4cc38a;--warn:#e2a336;--bad:#ef6f66;--img:#0c0c0c;
+  --shadow:0 8px 30px #0008;
+}
+:root[data-theme=light]{
+  --pico-background-color:#f5f5f4;
+  --pico-color:#1f1f1f;--text:#1f1f1f;--pico-muted-color:#666;
+  --pico-card-background-color:#fff;--pico-card-sectioning-background-color:#fff;
+  --pico-card-border-color:#e2e2e0;--pico-muted-border-color:#e2e2e0;
+  --pico-form-element-background-color:#fff;--pico-form-element-border-color:#cfcfcc;
+  --pico-primary:#2f5fd0;--pico-primary-background:#2f5fd0;--pico-primary-hover-background:#2752b8;
+  --pico-primary-border:#2f5fd0;--pico-primary-hover-border:#2752b8;--pico-primary-inverse:#fff;
+  --pico-primary-focus:#2f5fd044;
+  --pico-secondary-background:#e6e6e3;--pico-secondary-border:#e6e6e3;--pico-secondary-hover-background:#d9d9d6;
+  --pico-secondary-hover-border:#d9d9d6;--pico-secondary-inverse:#1f1f1f;--pico-secondary:#555;--pico-secondary-hover:#1f1f1f;
+  --rail:#ececea;--line:#e2e2e0;--soft:#ececea;--soft2:#dededb;--hover:#e4e4e1;--active:#dfe6f7;
+  --float:#0003;--btn-line:#cbcbc7;--nav-on:#0000000f;--nav-hover:#00000008;--accent-soft:#2f5fd01c;--accent-text:#2552bd;
+  --accent:#2f5fd0;--accent-fill:#2f5fd0;--ok:#13663f;--warn:#7a4d00;--bad:#c93a32;--img:#e4e4e1;
+  --shadow:0 8px 30px #0002;
+}
+.reader[data-bg=gray]{--rd-bg:#2b2b2b}
+.reader[data-bg=white]{--rd-bg:#f4f4f2}
