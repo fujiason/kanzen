@@ -1,12 +1,22 @@
 "use strict";
 /* The Activity column: jobs, progress, cancel. */
 /* ---------------- activity ---------------- */
-let jobsSig = "", jobsDrawn = "";
+let jobsSig = "", jobsDrawn = "", jobsWas = {};
+// About how long a running job has left, from how fast it has gone so far (after a few items, so it settles)
+const jobSeen = {};
+function timeLeft(j) {
+  if (j.status !== "running" || !j.total || !j.done) return "";
+  const now = Date.now(), s = jobSeen[j.id + j.step] ||= {t: now, done: j.done};
+  const did = j.done - s.done, secs = (now - s.t) / 1000;
+  if (did < 2 || secs < 4) return "";
+  const left = (j.total - j.done) * secs / did;
+  return left < 45 ? "less than a minute left" : left < 90 ? "about a minute left" : `about ${Math.round(left / 60)} minutes left`;
+}
 const isActive = j => j.status === "running" || j.status === "queued";
 function jobHtml(j) {
   const running = j.status === "running", last = j.lines[j.lines.length - 1] || "";
   const val = j.total ? j.done : (j.status === "done" ? 1 : 0);
-  const counter = running && j.total ? `${j.done} of ${j.total} ${esc(j.unit || "")}` : "";
+  const counter = running && j.total ? `${j.done} of ${j.total} ${esc(j.unit || "")}` : "", left = timeLeft(j);
   const cur = (j.steps || []).indexOf(j.step);
   const steps = (j.steps || []).map((s, idx) => {
     const cls = j.status === "done" || (running && cur > idx) ? "past" : (running && s === j.step ? "now" : "");
@@ -22,6 +32,7 @@ function jobHtml(j) {
     ${isActive(j) || j.status === "done" ? `<progress ${running && !j.total ? "" : `value="${val}" max="${j.total || 1}"`}></progress>` : ""}
     ${many || counter ? `<div class="js"><span class="steps">${many ? steps : ""}</span><span>${counter}</span></div>` : ""}
     <div class="jl" title="${esc(last)}">${esc(last || (j.status === "queued" ? "Starts when the one before it finishes" : ""))}</div>
+    ${left ? `<div class="jl muted">${esc(left)}</div>` : ""}
     ${!isActive(j) && (j.skipped || []).length ? `<div class="jl jskip">Skipped: book already made (${esc(j.skipped.length > 4 ? plural(j.skipped.length, "volume") : j.skipped.map(v => "v" + String(v).padStart(2, "0")).join(", "))})</div>` : ""}
     <div class="jb">
       <button type="button" class="outline secondary small-btn" data-log="${j.id}">Details</button>
@@ -52,7 +63,17 @@ async function readJobs() {
   const order = {running: 0, queued: 1};
   jobs.sort((a, b) => (order[a.status] ?? 2) - (order[b.status] ?? 2) || b.id - a.id);
   // draw again only when something changed, so a click on a button is never lost to a redraw
-  const drawn = JSON.stringify(jobs.map(j => [j.id, j.status, j.step, j.done, j.total, j.lines[j.lines.length - 1], (j.skipped || []).length]));
+  const drawn = JSON.stringify(jobs.map(j => [j.id, j.status, j.step, j.done, j.total, j.lines[j.lines.length - 1], (j.skipped || []).length, timeLeft(j)]));
+  // work that finished while you were elsewhere: say so where you are, once
+  for (const j of jobs) {
+    if (isActive({status: jobsWas[j.id]}) && !isActive(j)) {
+      const what = j.series && j.series !== j.title ? `${j.series}, ${j.title}` : j.title;
+      if (j.status === "done") toast(`${what}: ${(j.steps || []).includes("convert") ? "ready" : "done"}.`, 4000);
+      else if (j.status === "error") toast(`${what} didn't finish. Open Activity for details.`, 6000);
+    }
+  }
+  jobsWas = Object.fromEntries(jobs.map(j => [j.id, j.status]));
+  renderRunProgress(jobs);
   if (drawn !== jobsDrawn) {
     jobsDrawn = drawn;
     $("#jobList").innerHTML = jobs.length ? jobs.map(jobHtml).join("") : `<p class="empty muted">Downloads and conversions appear here.</p>`;
@@ -85,4 +106,15 @@ async function showLog(id) {
     $("#logDlg").showModal();
     $("#logPre").scrollTop = $("#logPre").scrollHeight;
   } catch (err) { oops(err); }
+}
+// The series page shows its own job's progress under the Start button, so you needn't open Activity to see it.
+const RUN_VERB = {download: "Downloading", organize: "Organizing", convert: "Making books", check: "Checking"};
+function renderRunProgress(jobs) {
+  const box = $("#runProgress"), j = S && jobs.find(x => isActive(x) && x.series === S.title);
+  box.classList.toggle("hidden", !j);
+  if (!j) return;
+  const bar = box.querySelector("progress");
+  if (j.status === "running" && j.total) { bar.max = j.total; bar.value = j.done; } else bar.removeAttribute("value");
+  box.querySelector("span").textContent = j.status === "queued" ? "Waiting for the job before it to finish"
+    : [RUN_VERB[j.step] || "Working", j.total ? `${j.done} of ${j.total} ${j.unit || ""}`.trim() : "", timeLeft(j)].filter(Boolean).join(" · ");
 }

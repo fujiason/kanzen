@@ -105,3 +105,22 @@ document.addEventListener("keydown", e => {
   e.preventDefault(); setActivity(false, true);
 });
 $("#jobsClear").onclick = () => api("jobs/clear", {}).then(pollJobs).catch(oops);
+// Shortcuts people already know from other apps: Ctrl/Cmd+, opens Settings, Ctrl/Cmd+F finds, and Back
+// (Alt+Left, Cmd+[ or the mouse's back button) leaves a series page.
+document.addEventListener("keydown", e => {
+  if (Reader.isOpen() || $("dialog[open]")) return;
+  const mod = CFG?.platform === "Darwin" ? e.metaKey : e.ctrlKey;
+  if (mod && !e.altKey && e.key === ",") { e.preventDefault(); showTab("settings"); return; }
+  if (mod && !e.altKey && e.key.toLowerCase() === "f") {
+    e.preventDefault();          // the Library's filter when it is shown, otherwise Search
+    if (onTab("library") && !$("#libTools").classList.contains("hidden")) { $("#libFilter").focus(); $("#libFilter").select(); return; }
+    showTab("home");
+    ($("#searchForm").classList.contains("hidden") ? $("#chooseSites") : $("#q")).focus();
+    return;
+  }
+  const back = (e.altKey && e.key === "ArrowLeft") || (e.metaKey && e.key === "[");
+  if (back && onTab("series") && !e.target.closest?.("input, select, textarea, [contenteditable]")) { e.preventDefault(); $("#seriesBack").click(); }
+});
+document.addEventListener("mouseup", e => {
+  if (e.button === 3 && onTab("series") && !Reader.isOpen() && !$("dialog[open]")) { e.preventDefault(); $("#seriesBack").click(); }
+});

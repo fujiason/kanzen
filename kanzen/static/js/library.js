@@ -99,8 +99,10 @@ function renderLibrary() {
   $("#libSummary").textContent = LIB.length ? [plural(LIB.length, "series", "series"),
     `${plural(books, "book")}${size ? " (" + fmtSize(size) + ")" : ""}`,
     newTotal ? `${newTotal} with new chapters` : "", count("attention") ? `${count("attention")} need attention` : ""].filter(Boolean).join(", ") : "";
-  $("#libTools").classList.toggle("hidden", !LIB.length);
-  $("#libCheck").classList.toggle("hidden", !LIB.some(r => r.linked));
+  // a few series need no filter or sort: the tools appear once the library is big enough to search
+  const filtering = f || show || $("#libSort").value !== "title";
+  $("#libTools").classList.toggle("hidden", !LIB.length || (!CFG?.advanced && LIB.length < 8 && !filtering));
+  $("#libCheck").classList.toggle("hidden", !LIB.some(r => r.linked && siteIsOn(r.source)));
   $("#libGridBtn").setAttribute("aria-pressed", String(!list)); $("#libListBtn").setAttribute("aria-pressed", String(list));
   $("#libSize").classList.toggle("hidden", list);
 

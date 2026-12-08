@@ -14,3 +14,11 @@
 For a solo project releasing every few weeks, release-please saves about a minute per release and adds a
 token problem, a commit-message convention and a second always-open bot PR. Reconsider only if releases
 become frequent or a maintained `CHANGELOG.md` becomes important.
+
+## "What's new" in the app
+
+After an update, the app shows a short "New in Kanzen X.Y.Z" card once. Its lines live in `WHATS_NEW` in
+`kanzen/static/js/updates.js`, keyed by version. In the PR that bumps `VERSION`, make sure there is an entry
+for the new version: three or four plain sentences about what a reader will notice. With no entry, nothing is
+shown. Changes waiting for the next release are listed under the version they are expected to ship in; rename
+that key if the release gets a different number.

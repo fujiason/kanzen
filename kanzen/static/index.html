@@ -82,6 +82,10 @@
 
   <!-- ============ MAIN ============ -->
   <main class="content" id="content">
+    <div id="newsCard" class="news-card hidden" role="status">
+      <div><strong id="newsTitle"></strong><ul id="newsList"></ul></div>
+      <button type="button" id="newsOk" class="outline secondary small-btn">Got it</button>
+    </div>
     <div id="updateBar" class="update-bar hidden" role="status">
       <span id="updateText">A new version is ready.</span>
       <button type="button" id="updateGo" class="small-btn">Restart and update</button>
@@ -127,7 +131,7 @@
         </div>
         <div class="page-actions">
           <button id="libCheck" class="outline secondary" title="Look up every linked series on its site for new chapters">Check all</button>
-          <button id="libRefresh" class="outline secondary" title="Read the manga folder again" aria-label="Refresh library">Refresh</button>
+          <button id="libRefresh" class="outline secondary adv-only" title="Read the manga folder again" aria-label="Refresh library">Refresh</button>
         </div>
       </header>
       <div class="toolbar" id="libTools">
@@ -154,7 +158,7 @@
           <button type="button" id="libGridBtn" title="Covers" aria-label="Covers"><svg class="ico"><use href="#i-grid"/></svg></button>
           <button type="button" id="libListBtn" title="List" aria-label="List"><svg class="ico"><use href="#i-list"/></svg></button>
         </div>
-        <input type="range" id="libSize" min="120" max="260" step="10" title="Cover size" aria-label="Cover size">
+        <input type="range" id="libSize" class="adv-only" min="120" max="260" step="10" title="Cover size" aria-label="Cover size">
       </div>
       <div id="libCards" class="lib-grid"></div>
       <p id="libPath" class="mono muted lib-path adv-only"></p>
@@ -208,6 +212,7 @@
           <label class="inline small adv-only" title="Convert again even when the book already exists"><input type="checkbox" id="overwrite" role="switch"> Replace existing books</label>
           <button id="startBtn" class="start-btn">Get volumes</button>
         </div>
+        <div id="runProgress" class="run-progress hidden" role="status"><progress></progress><span></span></div>
         <p class="muted adv-only step-hint small" id="stepHint">Steps run in order. Chapters already downloaded and books already made are skipped.</p>
 
         <div class="section-head">

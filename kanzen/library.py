@@ -110,6 +110,7 @@ def default_settings():
         "proxy": "",
         "default_source": "weebcentral",
         "sites": [],                    # the download sites switched on: none until the person picks them
+        "seen_version": "",             # the version whose "What's new" was last shown ("" on a new install)
         "delete_volume_folder_after_convert": False,
         "write_comicinfo": True,
         "advanced": False,
@@ -171,7 +172,7 @@ def clean_settings(s):
     d = default_settings()
     out = dict(s)
     for k in ("library", "kcc_path", "kcc_extra_args", "filename_template", "volume_folder_template",
-              "chapter_folder_template", "proxy", "default_source", "theme"):
+              "chapter_folder_template", "proxy", "default_source", "theme", "seen_version"):
         out[k] = str(out.get(k) if out.get(k) is not None else "").strip()
     out["library"] = out["library"].strip('"') or d["library"]
     for k in ("filename_template", "volume_folder_template", "chapter_folder_template"):
@@ -220,6 +221,7 @@ def load_settings():
                 saved.pop("kcc", None)
                 if "sites" not in saved:     # saved before sites could be switched off: keep them all on
                     saved["sites"] = list(sources.SOURCES)
+                saved.setdefault("seen_version", "0")   # saved by an older version: show what's new since
                 s.update(saved)
             except (ValueError, TypeError, AttributeError):   # not JSON, or not settings: keep a copy of it
                 try:

@@ -18,6 +18,7 @@
   $("[data-set=updates]").addEventListener("change", () => { setTimeout(checkUpdate, 1500); setTimeout(checkUpdate, 15 * 1000); });
   try { LIB = await api("library"); } catch (e) { LIB = null; }
   showTab(LIB?.length || CFG.first_run ? "library" : "home");
+  showNews();
   if (CFG.first_run) runSetup(true);
   else if (onTab("home")) $("#q").focus();
 })();

@@ -68,7 +68,8 @@ $("#searchForm").onsubmit = async e => {
     }
     const on = sitesOn(), src = CFG?.advanced && $("#srcSel").value ? $("#srcSel").value
       : on.some(x => x.key === CFG?.default_source) ? CFG.default_source : on[0]?.key || "all";
-    $("#results").innerHTML = `<div class="loading" aria-busy="true">Searching</div>`;
+    const asking = src === "all" ? on.map(x => x.name) : [srcName(src)];
+    $("#results").innerHTML = `<div class="loading" aria-busy="true">Asking ${esc(asking.length > 2 ? asking.slice(0, -1).join(", ") + " and " + asking.at(-1) : asking.join(" and "))}</div>`;
     let r, note = "";
     try { r = searchReply(await api("search?" + new URLSearchParams({q, source: src}))); }
     catch (err) {               // that site is down: try the others (not the same one a second time)

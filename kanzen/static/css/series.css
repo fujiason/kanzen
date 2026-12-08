@@ -134,3 +134,9 @@ table input.num{width:72px;padding:.15rem .4rem;font-size:var(--fs-13);height:au
 /* chapters table: the Read column sits at the right edge */
 #chapTable td:last-child{text-align:right;white-space:nowrap}
 #chapTable td:last-child .small{margin-left:var(--s2)}
+/* a book that was just made glows once, so the finished work is noticed */
+@keyframes just-made{0%{box-shadow:0 0 0 0 var(--ok),var(--book-shadow)}35%{box-shadow:0 0 0 4px var(--ok),var(--book-shadow)}100%{box-shadow:0 0 0 0 transparent,var(--book-shadow)}}
+.vcard.just-made .vc-img{animation:just-made 1.8s ease-out}
+.vcard:active .vc-img{transform:scale(.98)}
+.run-progress{display:flex;align-items:center;gap:var(--s3);margin:var(--s2) 0 0;font-size:var(--fs-13);color:var(--pico-muted-color)}
+.run-progress progress{flex:0 0 160px;margin:0}

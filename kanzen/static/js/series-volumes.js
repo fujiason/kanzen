@@ -4,6 +4,7 @@ let selected = null;            // Set of volume numbers; null = choose for me
 let coverStamp = Date.now(), coverVol = null;
 
 const isMade = v => v.cbz_exists && !v.stale;       // a book that got more chapters since is one to make again
+let madeSeen = {title: null, vols: new Set()};        // the books this page last showed as made, to spot new ones
 function volState(v) {
   const n = v.chapters.length;
   if (!n) return {cls: "", text: (planData?.aside_volumes || []).includes(v.volume) ? "Its folders are left out, see above" : "No chapters yet"};
@@ -79,6 +80,13 @@ function renderVolumes() {
   } else {
     grid.innerHTML = cards.join("") || `<div class="empty-state"><strong>No volumes yet</strong>${adv ? "Look up the volume list below, or add volumes yourself." : "Turn on Advanced view to set up the volumes yourself."}</div>`;
   }
+  const madeNow = new Set(vols.filter(isMade).map(v => v.volume));
+  if (madeSeen.title === S.title)                   // the same series, and a book appeared since: let it glow once
+    for (const n of madeNow) if (!madeSeen.vols.has(n)) {
+      const card = grid.querySelector(`[data-vol="${n}"]`);
+      card?.classList.add("just-made"); card?.addEventListener("animationend", () => card.classList.remove("just-made"), {once: true});
+    }
+  madeSeen = {title: S.title, vols: madeNow};
   grid._cards = cards;
   updateStart();
 }

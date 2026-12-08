@@ -66,3 +66,4 @@
 .lib-table .lc-chips{margin:0}
 
 .lib-table .nw{white-space:nowrap}
+.lcard:active .lc-img,.hero-book:active img{transform:scale(.98)}

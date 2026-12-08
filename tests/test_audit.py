@@ -3494,3 +3494,26 @@ def test_covers_from_a_site_switched_off_are_not_fetched(app, monkeypatch):
     call(url, "settings", {"sites": ["fake"]})
     status_of(url, "api/img?" + urllib.parse.urlencode({"source": "fake", "url": cover}))
     assert fetched == [cover]
+
+
+# ---------------------------------------------------------------- how the app feels: news, waits, shortcuts
+def test_whats_new_is_shown_after_an_update_and_never_on_a_new_install(own_data):
+    assert library.load_settings()["seen_version"] == ""                      # new install: nothing to tell
+    library.SETTINGS_FILE.write_text(json.dumps({"library": "D:/Manga"}), encoding="utf-8")
+    assert library.load_settings()["seen_version"] == "0"                     # saved by an older version
+    js = app_js()
+    assert "const WHATS_NEW" in js and "showNews()" in js and "seen_version: v" in js
+    assert "WHATS_NEW" in (Path(__file__).resolve().parent.parent / "docs" / "release-process.md").read_text(encoding="utf-8")
+
+
+def test_waits_say_what_is_happening_and_finished_work_is_announced():
+    js = app_js()
+    assert "function timeLeft(j)" in js and "renderRunProgress(jobs)" in js and 'id="runProgress"' in page_files.read("index.html")
+    assert "didn't finish. Open Activity for details." in js and "just-made" in js and "just-made" in app_css()
+
+
+def test_familiar_shortcuts_and_fewer_controls_in_the_simple_view():
+    js = app_js()
+    assert 'e.key === ","' in js and 'e.key.toLowerCase() === "f"' in js and "e.button === 3" in js
+    html = page_files.read("index.html")
+    assert 'id="libRefresh" class="outline secondary adv-only"' in html and 'id="libSize" class="adv-only"' in html

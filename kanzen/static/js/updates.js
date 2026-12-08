@@ -53,3 +53,23 @@ $("#updateGo").onclick = async () => {
     $("#updateGo").focus();
   }
 };
+// "What's new": shown once after an update, so changes are noticed. Each release adds its own entry here
+// (see docs/release-process.md). A new install records its version without showing anything.
+const WHATS_NEW = {
+  "1.2.0": [
+    "You choose which download sites Kanzen may use, in Settings > Sites.",
+    "Downloads and conversions say about how long is left, on the series page as well as in Activity.",
+    "A book that was just made glows once on its series page, and a message says when work is finished.",
+    `${navigator.platform.startsWith("Mac") ? "Cmd" : "Ctrl"}+, opens Settings, ${navigator.platform.startsWith("Mac") ? "Cmd" : "Ctrl"}+F finds, and Back leaves a series page.`,
+  ],
+};
+function showNews() {
+  const v = CFG?.app_version, seen = CFG?.seen_version;
+  if (!v || seen === v) return;
+  const notes = WHATS_NEW[v];
+  if (!seen || CFG.first_run || !notes) { saveSettings({seen_version: v}).catch(() => {}); return; }   // nothing to tell
+  $("#newsTitle").textContent = `New in ${APP} ${v}`;
+  $("#newsList").innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join("");
+  $("#newsCard").classList.remove("hidden");
+}
+$("#newsOk").onclick = () => { $("#newsCard").classList.add("hidden"); saveSettings({seen_version: CFG.app_version}).catch(oops); };
