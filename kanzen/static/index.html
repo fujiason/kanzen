@@ -101,6 +101,8 @@
         <input id="q" type="search" placeholder="Title or link" aria-label="Title or link" autocomplete="off">
         <button type="submit" id="searchBtn">Search</button>
       </form>
+      <div id="noSites" class="empty-state hidden"><strong>No download sites are switched on</strong>Choose which sites %APP_NAME% may search in Settings.
+        <div class="row"><button type="button" id="chooseSites">Choose sites</button></div></div>
       <p id="searchNote" class="note small" role="status"></p>
       <div id="results" class="grid-results"></div>
     </section>
@@ -303,6 +305,12 @@
           <p id="libMissing" class="hint st-warn hidden">This folder doesn't exist yet. It's created when you download something.</p>
         </article>
 
+        <article id="sitesCard">
+          <header><strong>Sites</strong></header>
+          <p class="muted small">%APP_NAME% downloads from sites run by other people. It searches and downloads only on the ones switched on here. Switch on only sites you're allowed to use where you live. Volume lists and covers are still looked up on Wikipedia and MangaDex.</p>
+          <fieldset id="siteList" class="site-list"></fieldset>
+        </article>
+
         <article>
           <header><strong>E-reader</strong></header>
           <div id="kccSimple" class="kcc-grid"></div>
@@ -425,7 +433,7 @@
 <dialog id="setupDlg" class="setup"><article>
   <header>
     <div class="setup-top"><strong>Set up %APP_NAME%</strong><button type="button" class="link-btn" id="setupSkip">Skip setup</button></div>
-    <ol class="setup-steps" id="setupSteps"><li>Library</li><li>E-reader</li><li>File names</li><li id="setupFirstLi" class="hidden">First manga</li></ol>
+    <ol class="setup-steps" id="setupSteps"><li>Library</li><li>E-reader</li><li>File names</li><li>Sites</li><li id="setupFirstLi" class="hidden">First manga</li></ol>
   </header>
 
   <section class="setup-step" data-step="0">
@@ -457,6 +465,13 @@
   </section>
 
   <section class="setup-step hidden" data-step="3">
+    <h3>Where should %APP_NAME% look for manga?</h3>
+    <p class="muted">%APP_NAME% downloads from sites run by other people. Switch on only the ones you're allowed to use where you live.</p>
+    <div id="setupSites" class="setup-names setup-sites" role="group" aria-label="Sites"></div>
+    <p class="hint">Leave them all off to use %APP_NAME% only for files you already have. You can change this in Settings.</p>
+  </section>
+
+  <section class="setup-step hidden" data-step="4">
     <h3>What would you like to read first?</h3>
     <p class="muted">Type a title and %APP_NAME% looks for it when setup ends. Open one and download a volume to start your library.</p>
     <label>Title <input id="setupFirst" type="search" autocomplete="off" placeholder="A manga you like"></label>

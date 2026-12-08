@@ -109,6 +109,7 @@ def default_settings():
         "request_delay": 0.0,           # seconds between chapters (be gentle with sites)
         "proxy": "",
         "default_source": "weebcentral",
+        "sites": [],                    # the download sites switched on: none until the person picks them
         "delete_volume_folder_after_convert": False,
         "write_comicinfo": True,
         "advanced": False,
@@ -180,8 +181,11 @@ def clean_settings(s):
     out["updates"] = str(out.get("updates") or "stable").strip().lower()
     if out["updates"] not in ("stable", "nightly", "off"):
         out["updates"] = "stable"
-    if out["default_source"] not in sources.SOURCES:
-        out["default_source"] = sources.DEFAULT
+    sites = out.get("sites")
+    sites = sites if isinstance(sites, (list, tuple)) else []
+    out["sites"] = [k for k in sources.SOURCES if k in sites]       # known sites only, in the app's order
+    if out["default_source"] not in out["sites"]:
+        out["default_source"] = out["sites"][0] if out["sites"] else sources.DEFAULT
     out["per_volume_default"] = _num(out.get("per_volume_default"), d["per_volume_default"], 1, 500)
     out["download_threads"] = _num(out.get("download_threads"), d["download_threads"], 1, 16)
     out["request_delay"] = _num(out.get("request_delay"), 0.0, 0.0, 120.0, float)
@@ -214,6 +218,8 @@ def load_settings():
                     saved["kcc_opts"] = kcc.legacy_to_opts(saved["kcc"])
                     saved["kcc_extra_args"] = saved["kcc"].get("extra_args", "")
                 saved.pop("kcc", None)
+                if "sites" not in saved:     # saved before sites could be switched off: keep them all on
+                    saved["sites"] = list(sources.SOURCES)
                 s.update(saved)
             except (ValueError, TypeError, AttributeError):   # not JSON, or not settings: keep a copy of it
                 try:

@@ -524,6 +524,8 @@ def run_pipeline(settings, st, actions, selected_vols, selected_chapters, overwr
         failed = []                            # chapters that still failed after every retry
         if "download" in actions and st.get("source") not in sources.SOURCES:
             job.log("This series isn't linked to a site, so nothing was downloaded. Link it on the series page first.")
+        elif "download" in actions and st.get("source") not in settings.get("sites", ()):
+            job.log(f"{src_mod.NAME} is switched off, so nothing was downloaded. Turn it on in Settings, under Sites.")
         elif "download" in actions:
             todo = [c for c in chapters if c.get("id") and
                     (not selected_chapters or c["name"] in selected_chapters)]
@@ -803,6 +805,11 @@ def check_updates(settings, folders=None):
             dirs = [d for d in sorted(root.iterdir()) if d.is_dir()]
         linked = [(d, st) for d in dirs if (st := library.load_series_state(d)) and st.get("id")
                   and st.get("source") in sources.SOURCES]
+        off = [d.name for d, st in linked if st["source"] not in settings.get("sites", ())]
+        linked = [(d, st) for d, st in linked if st["source"] in settings.get("sites", ())]
+        if off:                                # their site is switched off: say so rather than pass them by
+            job.log(f"Not checked, because their site is switched off in Settings: {', '.join(off[:5])}"
+                    + (" …" if len(off) > 5 else ""))
         job.begin("check", len(linked), "series")
         found, unreached = 0, []
         for d, st in linked:
@@ -830,7 +837,7 @@ def check_updates(settings, folders=None):
                                 f"{n} of {len(linked)} series couldn't be checked") + f": {names}. "
                                "Check your internet connection or try again later.")
         job.log(f"finished: {found} series with new chapters" if linked else
-                "finished: no series is linked to a site yet")
+                "finished: nothing was checked" if off else "finished: no series is linked to a site yet")
 
     j = submit("Check for new chapters", fn)
     j.series, j.steps = "Library", ["check"]
@@ -1077,15 +1084,16 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, kcc.read_comicinfo(p))
                 except (OSError, ValueError, zipfile.BadZipFile):
                     return self._send(400, {"error": "That file isn't a readable CBZ."})
-            if u.path == "/api/sources":
-                return self._send(200, sources.listing())
+            if u.path == "/api/sources":            # every site Kanzen knows, and whether it is switched on
+                return self._send(200, [dict(x, on=x["key"] in s["sites"]) for x in sources.listing()])
             if u.path == "/api/search":
-                return self._send(200, search_sources(q.get("q", ""), q.get("source", sources.DEFAULT), q.get("skip")))
+                return self._send(200, search_sources(q.get("q", ""), q.get("source", "all"), q.get("skip"),
+                                                      on=s["sites"]))
             if u.path == "/api/resolve":
                 m, sid = sources.from_url(q.get("url", ""))
                 if not m:
-                    return self._send(400, {"error": "That isn't a series link from a supported site ("
-                                            + ", ".join(x["name"] for x in sources.listing()) + ")."})
+                    return self._send(400, {"error": "That isn't a series link from a site Kanzen knows."})
+                site_on(s, m.KEY)
                 return self._send(200, {"source": m.KEY, "id": sid})
             if u.path == "/api/img":   # cover proxy: some sites refuse images without their Referer
                 m = sources.get(q.get("source"))
@@ -1096,6 +1104,8 @@ class Handler(BaseHTTPRequestHandler):
                 cache = paths.DATA_DIR / "covers-cache" / (hashlib.sha1(url.encode()).hexdigest() + ".img")
                 if cache.is_file():           # covers are kept, so the Library opens without the internet
                     return self._send(200, cache.read_bytes(), "image/jpeg")
+                if m.KEY not in s["sites"]:   # its site is switched off: only covers already kept are shown
+                    return self._send(404, b"", "text/plain")
                 try:
                     data = fetch(url, headers=m.PAGE_HEADERS or {"Referer": m.HOME + "/"}, timeout=20, retries=2,
                                  limit=COVER_MAX, allow=net.public_https,
@@ -1413,6 +1423,7 @@ class Handler(BaseHTTPRequestHandler):
                         "cover": saved.get("cover", ""), "saved": saved,
                         "title_candidates": [q["folder"]] + (md or {}).get("english_titles", [])}
             q = {"source": saved["source"], "id": saved["id"]}
+        site_on(s, q.get("source"))
         src = sources.get(q.get("source"))
         info = src.series_info(q["id"])
         chapters = sources.usable_names(src.chapters(q["id"]))
@@ -1434,11 +1445,24 @@ class Handler(BaseHTTPRequestHandler):
                                                        + info["associated"]))}
 
 
-def search_sources(query, key, skip=None):
+def site_on(s, key):
+    """Refuse a site the person hasn't switched on: Kanzen searches and downloads only on the sites they chose."""
+    if key not in s.get("sites", ()):
+        name = sources.SOURCES[key].NAME if key in sources.SOURCES else "That site"
+        raise Refused(403, f"{name} is switched off. Turn it on in Settings, under Sites.")
+
+
+def search_sources(query, key, skip=None, on=None):
     """Search one site, or every site at once with key='all' (errors are reported per site). `skip` leaves
-    one site out of 'all': the one that was just tried by itself and didn't answer."""
-    keys = [k for k in sources.SOURCES if k != skip] if key == "all" else [key]
+    one site out of 'all': the one that was just tried by itself and didn't answer. `on` is the sites
+    switched on (None: all of them); with none on there is nothing to search."""
+    on = list(sources.SOURCES) if on is None else on
+    if key != "all":
+        site_on({"sites": on}, key)
+    keys = [k for k in sources.SOURCES if k != skip and k in on] if key == "all" else [key]
     if not keys:
+        if not on:
+            raise Refused(403, "No download sites are switched on. Choose some in Settings, under Sites.")
         return {"results": [], "errors": []}
 
     def one(k):

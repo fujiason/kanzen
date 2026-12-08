@@ -23,7 +23,7 @@ tempfile.tempdir = TMP
 
 import pytest  # noqa: E402
 
-from kanzen import library, server, updater  # noqa: E402
+from kanzen import library, server, sources, updater  # noqa: E402
 
 library.LEGACY_SETTINGS = Path(DATA) / "no-settings-from-an-older-version.json"
 library.hakuneko_dir = lambda: None
@@ -54,7 +54,7 @@ def app(tmp_path_factory):
     lib = tmp_path_factory.mktemp("library")
     status, url = server.start(0)
     assert status == "started"
-    call(url, "settings", {"library": str(lib), "advanced": True})
+    call(url, "settings", {"library": str(lib), "advanced": True, "sites": list(sources.SOURCES)})
     yield url, lib
     server.stop()
 

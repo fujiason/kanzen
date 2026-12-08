@@ -33,7 +33,8 @@ def site(monkeypatch, tmp_path):
         return jpg(len(state["fetched"]))
 
     monkeypatch.setattr(library, "fetch", fetch)
-    settings = {**library.default_settings(), "library": str(tmp_path), "request_delay": 0, "download_threads": 2}
+    settings = {**library.default_settings(), "library": str(tmp_path), "request_delay": 0, "download_threads": 2,
+                "sites": ["fake"]}
     st = {"source": "fake", "id": "S1", "title": "Fake Series", "authors": "A",
           "chapters": [{"id": f"c{n}", "name": f"Chapter {n}", "number": float(n)} for n in range(1, 5)],
           "mapping": [{"volume": 1, "start": 1, "end": 2}, {"volume": 2, "start": 3, "end": 4}]}

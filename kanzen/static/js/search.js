@@ -4,14 +4,32 @@
 let SOURCES = [];
 const srcName = k => (SOURCES.find(x => x.key === k) || {}).name || k;
 
+const sitesOn = () => SOURCES.filter(x => x.on);
+const siteIsOn = k => SOURCES.some(x => x.key === k && x.on);
 async function loadSources() {
   SOURCES = await api("sources");
-  const opts = SOURCES.map(x => `<option value="${esc(x.key)}">${esc(x.name)}</option>`).join("");
-  $("#srcSel").innerHTML = opts + `<option value="all">All sites</option>`;
+  const on = sitesOn(), opts = on.map(x => `<option value="${esc(x.key)}">${esc(x.name)}</option>`).join("");
+  $("#srcSel").innerHTML = opts + (on.length > 1 ? `<option value="all">All sites</option>` : "");
   $("#switchSrc").innerHTML = opts;
   $("#defSrc").innerHTML = opts;
-  if (CFG) $("#srcSel").value = CFG.default_source || SOURCES[0]?.key || "all";
+  if (CFG) $("#srcSel").value = on.some(x => x.key === CFG.default_source) ? CFG.default_source : on[0]?.key || "";
+  $("#noSites").classList.toggle("hidden", on.length > 0);
+  $("#searchForm").classList.toggle("hidden", !on.length);
+  renderSiteList();
 }
+// Settings > Sites: a switch for each site Kanzen knows. None is on until the person turns it on.
+const siteHost = x => String(x.home || "").replace(/^https?:[/][/]/, "");
+function renderSiteList() {
+  $("#siteList").innerHTML = SOURCES.map(x => `<label><input type="checkbox" role="switch" value="${esc(x.key)}"${x.on ? " checked" : ""}>
+<span>${esc(x.name)}</span> <small class="muted">${esc(siteHost(x))}</small></label>`).join("");
+}
+$("#siteList").addEventListener("change", async () => {
+  const keys = $$("#siteList input:checked").map(i => i.value);
+  try { await saveSettings({sites: keys}); } catch (err) { renderSiteList(); return oops(err); }
+  await loadSources().catch(oops);
+  fillSettings();                          // the default site's list changed: show the saved one again
+});
+$("#chooseSites").onclick = () => { showTab("settings"); $("#sitesCard").scrollIntoView({block: "start"}); $("#siteList input")?.focus({preventScroll: true}); };
 const searchReply = r => Array.isArray(r) ? {results: r, errors: []} : {results: r?.results || [], errors: r?.errors || []};
 const coverImg = (src, letter) => src
   ? `<img src="${esc(src)}" loading="lazy" alt="" data-l="${esc(letter)}">`
@@ -48,12 +66,13 @@ $("#searchForm").onsubmit = async e => {
       if (seq === searchSeq) openSeries({source: r.source, id: r.id});
       return;
     }
-    const src = CFG?.advanced ? $("#srcSel").value : (CFG?.default_source || SOURCES[0]?.key || "all");
+    const on = sitesOn(), src = CFG?.advanced && $("#srcSel").value ? $("#srcSel").value
+      : on.some(x => x.key === CFG?.default_source) ? CFG.default_source : on[0]?.key || "all";
     $("#results").innerHTML = `<div class="loading" aria-busy="true">Searching</div>`;
     let r, note = "";
     try { r = searchReply(await api("search?" + new URLSearchParams({q, source: src}))); }
     catch (err) {               // that site is down: try the others (not the same one a second time)
-      if (src === "all") throw err;
+      if (src === "all" || on.length < 2) throw err;
       note = `${srcName(src)} isn't answering, so the other sites were searched.`;
       r = searchReply(await api("search?" + new URLSearchParams({q, source: "all", skip: src})));
       r.errors.unshift(err.message);

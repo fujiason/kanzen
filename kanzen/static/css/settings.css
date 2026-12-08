@@ -20,3 +20,7 @@ dialog article.narrow{max-width:min(520px,92vw)}
 dialog pre{max-height:65vh;overflow:auto;font:var(--fs-12)/1.5 var(--mono);white-space:pre-wrap;padding:var(--s3);margin:0;overflow-wrap:anywhere}
 dialog article>footer{display:flex;gap:var(--s2);align-items:center;border-top:1px solid var(--line)}
 dialog textarea{font-family:var(--mono);font-size:var(--fs-13)}
+.site-list label{display:flex;align-items:center;gap:var(--s2)}
+.site-list input{flex:none;margin:0}
+.site-list span{white-space:nowrap}
+.site-list small{font-size:var(--fs-12)}

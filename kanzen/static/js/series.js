@@ -80,7 +80,7 @@ function renderSeriesHead() {
   if (S.status) chips.push(`<span class="chip">${esc(S.status)}</span>`);
   if (S.year) chips.push(`<span class="chip">${esc(S.year)}</span>`);
   chips.push(`<span class="chip" id="countChip">${countChip()}</span>`);
-  if (S.offline && !local) chips.push(`<span class="chip chip-act"><a href="#" id="goOnline" title="Look this series up on its site for new chapters">Check site</a></span>`);
+  if (S.offline && !local && siteIsOn(S.source)) chips.push(`<span class="chip chip-act"><a href="#" id="goOnline" title="Look this series up on its site for new chapters">Check site</a></span>`);
   if (S.folder_exists) chips.push(`<span class="chip ok">In your library</span>`);
   if (S.md_id) chips.push(`<span class="chip adv-only"><a href="https://mangadex.org/title/${esc(S.md_id)}">MangaDex</a></span>`);
   if (S.associated.length) chips.push(`<span class="chip adv-only">Also called ${esc(S.associated.slice(0, 2).join(", "))}</span>`);
@@ -89,8 +89,9 @@ function renderSeriesHead() {
   $("#perVol").value = S.per_volume || CFG?.per_volume_default || 5;
   $("#linkBox").classList.toggle("adv-only", !local);
   $("#linkBox").classList.toggle("local", local);
+  $("#linkBox").classList.toggle("hidden", !sitesOn().length);      // no site switched on: nowhere to look
   $("#linkHint").textContent = local ? "This series is only on this computer. To download more, find it on a site:" : "Site not answering or chapters missing? Try another site:";
-  $("#switchSrc").value = SOURCES.find(x => x.key !== S.source)?.key || SOURCES[0]?.key || "";
+  $("#switchSrc").value = sitesOn().find(x => x.key !== S.source)?.key || sitesOn()[0]?.key || "";
   $("#switchResults").classList.add("hidden");
   $("#openSite").classList.toggle("hidden", !S.url);
   $("#openDir").classList.toggle("hidden", !S.folder_exists);

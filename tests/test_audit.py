@@ -1743,6 +1743,7 @@ def test_a_site_that_cannot_be_searched_is_a_502_with_its_reason(app, monkeypatc
     def down(q):
         raise OSError("no route (test)")
     monkeypatch.setitem(sources.SOURCES, "fake", types.SimpleNamespace(KEY="fake", NAME="Fake site", search=down))
+    call(url, "settings", {"sites": list(sources.SOURCES)})
     with pytest.raises(urllib.error.HTTPError) as e:
         call(url, "search?q=x&source=fake")
     assert e.value.code == 502 and "Fake site" in json.loads(e.value.read())["error"]
@@ -3415,3 +3416,81 @@ def test_linux_unpacks_rar_and_7z_with_bsdtar_when_it_is_installed(monkeypatch):
     assert kcc.system_tar() == "tar"
     monkeypatch.setattr(kcc.paths, "SYSTEM", "Darwin")
     assert kcc.system_tar() == "tar"
+
+
+# ---------------------------------------------------------------- download sites start switched off
+def test_a_new_install_has_no_site_on_and_an_old_one_keeps_them_all(own_data):
+    assert library.load_settings()["sites"] == []                            # nothing saved yet: a new install
+    library.SETTINGS_FILE.write_text(json.dumps({"library": "D:/Manga"}), encoding="utf-8")
+    assert library.load_settings()["sites"] == list(sources.SOURCES)         # saved before the switch existed
+    library.update_settings({"sites": []})
+    assert library.load_settings()["sites"] == []                            # turned all off: stays off
+
+
+def test_the_sites_setting_keeps_known_sites_and_a_default_that_is_on():
+    keys = list(sources.SOURCES)
+    out = library.clean_settings({**library.default_settings(), "sites": [keys[-1], "nope", keys[-1]],
+                                  "default_source": keys[0]})
+    assert out["sites"] == [keys[-1]] and out["default_source"] == keys[-1]
+    assert library.clean_settings({**library.default_settings(), "sites": "all"})["sites"] == []
+
+
+def test_a_site_that_is_switched_off_is_never_reached(app, monkeypatch):
+    url, lib = app
+    import types
+    asked = []
+    monkeypatch.setitem(sources.SOURCES, "fake", types.SimpleNamespace(
+        KEY="fake", NAME="Fake site", HOME="https://fake.invalid", parse_url=lambda u: "S1" if "fake.invalid" in u else None,
+        search=lambda q: asked.append(q) or [{"id": "S1", "title": q}],
+        series_info=lambda sid: asked.append(sid)))
+    call(url, "settings", {"sites": []})
+    assert {x["key"]: x["on"] for x in call(url, "sources")} == {k: False for k in sources.SOURCES}
+    for path in ("search?q=x&source=fake", "search?q=x&source=all", "resolve?url=https://fake.invalid/s/1",
+                 "series?source=fake&id=S1"):
+        assert status_of(url, "api/" + path) == 403, path
+    assert asked == []
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(url, "search?q=x&source=all")
+    assert "Settings" in json.loads(e.value.read())["error"]
+    call(url, "settings", {"sites": ["fake"]})
+    assert call(url, "search?q=x&source=all")["results"][0]["source"] == "fake" and asked == ["x"]
+    assert [x["key"] for x in call(url, "sources") if x["on"]] == ["fake"]
+
+
+def test_a_series_on_a_site_switched_off_is_not_downloaded_or_checked(site):
+    settings, st, state = site
+    off = {**settings, "sites": []}
+    j = run(off, st, ["download"])
+    assert state["fetched"] == [] and any("switched off" in ln for ln in j.lines)
+    library.save_series_state(library.series_dir(off, st["title"]), st)
+    j = server.check_updates(off)
+    server.run_job(j)
+    assert j.status == "done" and any("switched off" in ln and st["title"] in ln for ln in j.lines)
+
+
+def test_the_setup_asks_which_sites_to_switch_on_and_the_readme_names_none():
+    html = page_files.read("index.html")
+    assert 'id="setupSites"' in html and "<li>Sites</li>" in html and 'id="siteList"' in html
+    js = app_js()
+    assert "sites, onboarded: true" in js and "setupSitesPicked" in js
+    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    for m in sources.SOURCES.values():
+        if m.KEY != "mangadex":                       # MangaDex is also where volume lists are looked up
+            assert m.NAME not in readme and m.HOME.split("//")[1] not in readme, m.NAME
+    assert "Settings > Sites" in readme
+
+
+def test_covers_from_a_site_switched_off_are_not_fetched(app, monkeypatch):
+    url, lib = app
+    import types
+    fetched = []
+    monkeypatch.setitem(sources.SOURCES, "fake", types.SimpleNamespace(KEY="fake", NAME="Fake site",
+                                                                       HOME="https://fake.invalid", PAGE_HEADERS={}))
+    monkeypatch.setattr(server, "fetch", lambda u, **kw: fetched.append(u) or b"")
+    call(url, "settings", {"sites": []})
+    cover = "https://fake.invalid/cover-" + uuid.uuid4().hex + ".jpg"
+    assert status_of(url, "api/img?" + urllib.parse.urlencode({"source": "fake", "url": cover})) == 404
+    assert fetched == []
+    call(url, "settings", {"sites": ["fake"]})
+    status_of(url, "api/img?" + urllib.parse.urlencode({"source": "fake", "url": cover}))
+    assert fetched == [cover]

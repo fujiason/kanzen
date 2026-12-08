@@ -7,7 +7,9 @@ const NAME_PRESETS = [
   ["{title} - Volume {volume}{suffix}", "Title and the word Volume"],
 ];
 const SETUP = {step: 0, info: null, firstTime: false, askFirst: false};
-const setupLast = () => SETUP.askFirst ? 3 : 2;
+const setupSitesPicked = () => $$("#setupSites input:checked").map(i => i.value);
+// The last step: a first title to look for only makes sense with an empty library and a site to look on.
+const setupLast = () => SETUP.askFirst && setupSitesPicked().length ? 4 : 3;
 function setupStep(n) {
   SETUP.step = n;
   $$(".setup-step").forEach(s => s.classList.toggle("hidden", +s.dataset.step !== n));
@@ -78,6 +80,9 @@ async function runSetup(firstTime) {
     <span><b>${esc(label)}</b><small>${esc(fillName(t))}</small></span></label>`).join("");
   $("#setupTemplate").value = cur;
   setupNamePreview();
+  // step 4: sites, each off unless it is already on
+  $("#setupSites").innerHTML = SOURCES.map(x => `<label><input type="checkbox" role="switch" value="${esc(x.key)}"${x.on ? " checked" : ""}>
+    <span><b>${esc(x.name)}</b><small>${esc(siteHost(x))}</small></span></label>`).join("");
   $("#setupSkip").textContent = firstTime ? "Skip setup" : "Close";
   if (!$("#setupDlg").open) $("#setupDlg").showModal();
   setupStep(0);              // after the dialog is open: it puts the keyboard in the folder box, not on Skip
@@ -95,6 +100,10 @@ $("#setupBrowse").onclick = async () => {
 $("#setupFormat").onchange = () => { setupFormatNote(); setupNamePreview(); };
 $("#setupNames").addEventListener("change", e => { if (e.target.name === "setupName") { $("#setupTemplate").value = e.target.value; setupNamePreview(); } });
 $("#setupTemplate").oninput = setupNamePreview;
+$("#setupSites").addEventListener("change", () => {
+  $("#setupFirstLi").classList.toggle("hidden", setupLast() !== 4);
+  $("#setupNext").textContent = setupLast() === 3 ? "Finish" : "Next";
+});
 $("#setupBack").onclick = () => setupStep(Math.max(0, SETUP.step - 1));
 async function setupSave(patch) {
   const btn = $("#setupNext");
@@ -109,7 +118,7 @@ $("#setupNext").onclick = async () => {
     if (!lib) { $("#setupErr").textContent = "Choose a folder first."; return; }
     if (await setupSave({library: lib, create_library: true})) {
       SETUP.askFirst = !(SETUP.info?.found?.[lib] > 0);      // an empty library: offer to find a first series
-      $("#setupFirstLi").classList.toggle("hidden", !SETUP.askFirst);
+      $("#setupFirstLi").classList.toggle("hidden", setupLast() !== 4);
       setupStep(1);
     }
   } else if (SETUP.step === 1) {
@@ -120,8 +129,12 @@ $("#setupNext").onclick = async () => {
   } else if (SETUP.step === 2) {
     const t = $("#setupTemplate").value.trim();
     if (!/\{volume[23]?\}/.test(t)) { $("#setupErr").textContent = "The name needs {volume}, or every book would get the same name."; return; }
-    if (SETUP.askFirst) { if (await setupSave({filename_template: t})) setupStep(3); }
-    else if (await setupSave({filename_template: t, onboarded: true})) setupDone(true);
+    if (await setupSave({filename_template: t})) setupStep(3);
+  } else if (SETUP.step === 3) {
+    const sites = setupSitesPicked(), last = setupLast() === 3;
+    if (!await setupSave(last ? {sites, onboarded: true} : {sites})) return;
+    await loadSources().catch(() => {});
+    if (last) setupDone(true); else setupStep(4);
   } else {
     if (await setupSave({onboarded: true})) setupDone(true, $("#setupFirst").value.trim());
   }

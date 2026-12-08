@@ -141,7 +141,7 @@ Keys: `←` `→` turn pages (following the reading direction), `Space` / `Shift
 
 ### Sources
 
-Search and downloads use connectors for Weeb Central, MangaPill and MangaDex (`kanzen/sources`). Volume lists come from Wikipedia and MangaDex. A connector is one small file, so adding or removing one is easy. The Library, the reader and Convert files work without any of them, on folders and files you already have.
+Search and downloads use small connectors, one file per site (`kanzen/sources`). Kanzen hosts nothing itself, and on a new install every site starts switched off: you choose which ones it may reach, in the setup or in **Settings > Sites**. Leave them all off and the Library, the reader and Convert files still work on folders and files you already have. Volume lists and covers are looked up on Wikipedia and in MangaDex's public data, whichever sites are switched on.
 
 ## Where things are
 

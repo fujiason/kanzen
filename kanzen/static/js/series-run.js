@@ -78,11 +78,13 @@ $("#startBtn").onclick = async () => {
   const actions = currentSteps();
   if (!S.title) return tell("Give the series a title first", "The title names its folder and its books.");
   if (actions.includes("download") && !S.id) return tell("This series is only on this computer", "To download chapters, find it on a site first.");
+  if (actions.includes("download") && !siteIsOn(S.source))
+    return tell(`${srcName(S.source)} is switched off`, "Turn it on in Settings, under Sites, to download chapters. Organize and Convert work without it.");
   starting = true; updateStart();
   try {
     // Opened from the Library without the internet: get the site's latest chapter list before downloading,
     // or look the series up once if it was never set up here (for its authors and volume list).
-    if (S.offline && S.id && (actions.includes("download") || !S.configured)) {
+    if (S.offline && S.id && siteIsOn(S.source) && (actions.includes("download") || !S.configured)) {
       toast("Getting the latest chapter list from the site");
       await goOnline();
       if (!S || S.offline || !planData) return;      // the site couldn't be reached: the page says why
