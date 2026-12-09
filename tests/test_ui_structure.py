@@ -54,3 +54,14 @@ def test_docs_ui_lists_every_page_file():
     doc = (ROOT / "docs" / "UI.md").read_text(encoding="utf-8")
     missing = [n for n in page_files.scripts() + page_files.styles() if f"`{n}`" not in doc]
     assert not missing, f"docs/UI.md doesn't list {missing}"
+
+
+def test_activity_can_be_minimized_and_remembers_it():
+    html = page_files.HTML.read_text(encoding="utf-8")
+    assert 'id="activityMin"' in html and 'id="activityMinCount"' in html
+    shell, activity = page_files.read("js/shell.js"), page_files.read("js/activity.js")
+    assert 'store.get("activity-min"' in shell and 'store.set("activity-min"' in shell
+    assert "activityMinCount" in activity
+    css = page_files.read("css/activity.css")
+    assert "body.activity-min" in css
+    assert ".activity-head #activityMinCount{display:none}" in css        # the count shows only while minimized
