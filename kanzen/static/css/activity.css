@@ -21,3 +21,12 @@
 .job .steps{display:flex;gap:var(--s1);flex-wrap:wrap}
 .job .step{font-size:var(--fs-11);padding:0 .4rem;border-radius:var(--r-s);background:var(--soft);color:var(--pico-muted-color)}
 .job .step.now{background:var(--accent-fill);color:var(--white)}.job .step.past{color:var(--ok)}
+.min-btn{display:inline-grid}
+/* minimized (wide windows only): a thin strip with the button and a count of running jobs */
+@media (min-width:1241px){
+  body.activity-min{--activity-w:56px}
+  body.activity-min .activity-head{flex-direction:column;padding:var(--s3) var(--s2);border-bottom:none}
+  body.activity-min .activity-head>div:first-child,body.activity-min #jobsClear,body.activity-min .job-list{display:none}
+  body.activity-min .activity-head .row{flex-direction:column-reverse;align-items:center}
+}
+@media (max-width:1240px){.min-btn{display:none}}

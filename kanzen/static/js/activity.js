@@ -48,6 +48,8 @@ async function readJobs() {
   $("#jobsSummary").textContent = !jobs.length ? "Nothing running" : active ? `${active} running or waiting` : failed ? `${failed} failed` : "All done";
   $("#activityBadge").textContent = active;
   $("#activityBadge").classList.toggle("hidden", !active);
+  $("#activityMinCount").textContent = active;
+  $("#activityMinCount").classList.toggle("hidden", !active);
   $("#jobsClear").classList.toggle("hidden", !jobs.some(j => !isActive(j)));
   const order = {running: 0, queued: 1};
   jobs.sort((a, b) => (order[a.status] ?? 2) - (order[b.status] ?? 2) || b.id - a.id);
