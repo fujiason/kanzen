@@ -62,4 +62,6 @@ def test_activity_can_be_minimized_and_remembers_it():
     shell, activity = page_files.read("js/shell.js"), page_files.read("js/activity.js")
     assert 'store.get("activity-min"' in shell and 'store.set("activity-min"' in shell
     assert "activityMinCount" in activity
-    assert "body.activity-min" in page_files.read("css/activity.css")
+    css = page_files.read("css/activity.css")
+    assert "body.activity-min" in css
+    assert ".activity-head #activityMinCount{display:none}" in css        # the count shows only while minimized
