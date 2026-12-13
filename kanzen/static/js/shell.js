@@ -100,6 +100,17 @@ function setActivity(open, refocus) {
 // you were doing. The badge on its button counts either way.
 const openActivity = () => {};
 matchMedia("(max-width:1240px)").addEventListener("change", () => setActivity(false));
+// In a wide window the column can also shrink to a thin strip (button, and a count while work runs); remembered
+function applyActivityMin(min) {
+  document.body.classList.toggle("activity-min", min);
+  const b = $("#activityMin"), label = min ? "Show Activity" : "Minimize Activity";
+  b.title = label; b.setAttribute("aria-label", label); b.setAttribute("aria-expanded", String(!min));
+}
+applyActivityMin(store.get("activity-min", false) === true);
+$("#activityMin").onclick = () => {
+  const min = !document.body.classList.contains("activity-min");
+  store.set("activity-min", min); applyActivityMin(min);
+};
 $("#activityToggle").onclick = () => setActivity(!$("#activity").classList.contains("open"));
 $("#activityClose").onclick = () => setActivity(false, true);
 document.addEventListener("keydown", e => {
